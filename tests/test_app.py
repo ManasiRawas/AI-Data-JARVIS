@@ -32,3 +32,5 @@ def test_question_end_to_end_with_scripted_llm():
     assert not at.exception
     text = " ".join(m.value for m in at.markdown)
     assert "Starter price rise" in text and "Q3 churned: 95" in [m.value for m in at.metric]
+    # no stray Streamlit "magic" output (e.g. a DeltaGenerator repr) in the conversation
+    assert "DeltaGenerator" not in text and not [e for e in at.get("help")]

@@ -175,7 +175,10 @@ with tab_ask:
                 ss.pending = q.split(" ", 1)[1]
     for m in ss.messages:
         with st.chat_message(m["role"], avatar="🧑" if m["role"] == "user" else "🤖"):
-            render_answer(m["answer"], m.get("t")) if m["role"] == "assistant" else st.markdown(m["content"])
+            if m["role"] == "assistant":
+                render_answer(m["answer"], m.get("t"))
+            else:
+                st.markdown(m["content"])
     q = st.chat_input("Ask about your data or documents…", disabled=not (store.tables or index.chunks)) or ss.pop("pending", None)
     if q:
         ss.messages.append({"role": "user", "content": q})
