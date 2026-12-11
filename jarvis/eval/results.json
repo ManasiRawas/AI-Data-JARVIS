@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11T05:45:17+00:00",
-  "model": null,
+  "generated_at": "2026-12-11T06:07:20+00:00",
+  "model": "gemini-3.5-flash-lite",
   "retrieval": {
-    "embeddings": "local",
+    "embeddings": "gemini",
     "questions": 16,
     "methods": {
       "keyword": {
@@ -13,18 +13,316 @@
       },
       "dense": {
         "hit@1": 0.938,
-        "hit@3": 0.938,
-        "hit@5": 1.0,
-        "mrr": 0.953
-      },
-      "hybrid": {
-        "hit@1": 0.938,
         "hit@3": 1.0,
         "hit@5": 1.0,
         "mrr": 0.969
+      },
+      "hybrid": {
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr": 1.0
       }
     }
   },
-  "generated_at_full": null,
-  "runtime_s": 1.4
+  "sql": {
+    "execution_accuracy": 0.933,
+    "first_try_rate": 0.933,
+    "cases": [
+      {
+        "question": "How many customers are there in total?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT COUNT(customer_id) AS total_customers FROM customers LIMIT 1000"
+      },
+      {
+        "question": "How many customers have churned?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT COUNT(customer_id) AS churned_customers FROM customers WHERE status = 'churned' LIMIT 1000"
+      },
+      {
+        "question": "How many active customers are on each plan?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT plan, COUNT(customer_id) AS active_customers FROM customers WHERE status = 'active' GROUP BY plan ORDER BY active_customers DESC LIMIT 1000"
+      },
+      {
+        "question": "Which region has the most customers?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT region, COUNT(customer_id) AS total_customers FROM customers GROUP BY region ORDER BY total_customers DESC LIMIT 1"
+      },
+      {
+        "question": "What was total invoiced revenue in 2025?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT ROUND(SUM(amount_usd), 2) AS total_revenue FROM invoices WHERE invoice_month >= '2025-01-01' AND invoice_month < '2026-01-01' LIMIT 1000"
+      },
+      {
+        "question": "What was MRR in September 2026?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT ROUND(SUM(amount_usd), 2) AS mrr FROM invoices WHERE DATE_TRUNC('MONTH', invoice_month) = CAST('2026-09-01' AS TIMESTAMP) LIMIT 1000"
+      },
+      {
+        "question": "How many customers churned in each quarter of 2026?",
+        "correct": false,
+        "attempts": 1,
+        "sql": "SELECT DATE_TRUNC('QUARTER', churn_date) AS quarter, COUNT(customer_id) AS churned_customers FROM customers WHERE status = 'churned' AND churn_date >= '2026-01-01' AND churn_date < '2027-01-01' GROUP BY 1 ORDER BY 1 LIMIT 1000"
+      },
+      {
+        "question": "What is the average number of seats per plan?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT plan, ROUND(AVG(seats), 4) AS avg_seats FROM customers GROUP BY plan ORDER BY avg_seats DESC LIMIT 1000"
+      },
+      {
+        "question": "Which ticket category is the most common?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT category, COUNT(ticket_id) AS ticket_count FROM support_tickets GROUP BY category ORDER BY ticket_count DESC LIMIT 1"
+      },
+      {
+        "question": "What is the median resolution time in hours for P1 tickets?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT MEDIAN(resolution_hours) AS median_resolution_hours FROM support_tickets WHERE priority = 'P1' LIMIT 1000"
+      },
+      {
+        "question": "What is the average CSAT by region?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT c.region, ROUND(AVG(s.csat), 4) AS average_csat FROM support_tickets AS s JOIN customers AS c ON s.customer_id = c.customer_id WHERE NOT s.csat IS NULL GROUP BY c.region ORDER BY average_csat DESC LIMIT 1000"
+      },
+      {
+        "question": "How many Starter customers in APAC churned between July and September 2026?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT COUNT(*) AS churned_count FROM customers WHERE plan = 'Starter' AND region = 'APAC' AND status = 'churned' AND churn_date >= '2026-07-01' AND churn_date < '2026-10-01' LIMIT 1000"
+      },
+      {
+        "question": "Which industry generated the most invoiced revenue?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT c.industry, ROUND(SUM(i.amount_usd), 2) AS total_revenue FROM invoices AS i JOIN customers AS c ON i.customer_id = c.customer_id GROUP BY c.industry ORDER BY total_revenue DESC LIMIT 1"
+      },
+      {
+        "question": "How many support tickets were created in 2026?",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT COUNT(*) AS total_tickets FROM support_tickets WHERE DATE_TRUNC('YEAR', created_date) = '2026-01-01' LIMIT 1000"
+      },
+      {
+        "question": "What share of tickets are Billing tickets? Give a percentage.",
+        "correct": true,
+        "attempts": 1,
+        "sql": "SELECT SUM(CASE WHEN category = 'Billing' THEN 1 ELSE 0 END) AS billing_tickets, COUNT(*) AS total_tickets, ROUND(100.0 * SUM(CASE WHEN category = 'Billing' THEN 1 ELSE 0 END) / COUNT(*), 4) AS billing_share_pct FROM support_tickets LIMIT 1000"
+      }
+    ]
+  },
+  "rag": {
+    "answer_accuracy": 1.0,
+    "citation_accuracy": 1.0,
+    "refusal_accuracy": 1.0,
+    "cases": [
+      {
+        "question": "What is the resolution target for P1 tickets?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "The resolution target for P1 tickets (service down / data loss) is 8 hours [S1, S2]."
+      },
+      {
+        "question": "How is quarterly churn rate calculated?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Quarterly churn rate is calculated as \"customers whose churn_date falls in the quarter divided by customers active at the start of the quarter (signed up before the quarter and not yet churned)\" [S1]."
+      },
+      {
+        "question": "Why do we report median resolution time instead of the mean?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "We report the median resolution time instead of the mean because a few very long tickets distort the average [S1]."
+      },
+      {
+        "question": "What did the Starter plan cost before 1 July 2026?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Before 1 July 2026, the Starter plan cost $29 per seat per month [S1]."
+      },
+      {
+        "question": "What is the Starter price from July 2026?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "The Starter plan price is $39 per seat from 1 July 2026 [S1, S2]."
+      },
+      {
+        "question": "Can a customer get a refund after 14 days?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "After 14 days, subscriptions are non-refundable, but customers can cancel at any time and keep access until the end of the paid month [S1]."
+      },
+      {
+        "question": "How much retention discount can an account manager give without approval?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Account managers may offer up to a 20% retention discount for 3 months without needing approval [S1, S2]."
+      },
+      {
+        "question": "What discount do annual plans get?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Customers paying annually in advance receive a 15% discount on the list price [S1]."
+      },
+      {
+        "question": "When is an account flagged as at risk?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "An account is flagged as at risk when any of the following is true: a health score below 50, fewer than 40% of seats active for two consecutive weeks, two or more billing tickets in 30 days, a P1 ticket that missed its 8-hour target, or a downgrade request [S1, S2]."
+      },
+      {
+        "question": "Who must an at-risk Enterprise account be escalated to?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "An at-risk Enterprise account must be escalated to the VP Customer Success within 1 business day [S1]."
+      },
+      {
+        "question": "How long is customer data kept after cancellation?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "After cancellation, customer data is kept for 90 days to allow for account restoration, and is then permanently deleted within an additional 30 days [S1]."
+      },
+      {
+        "question": "What are the RPO and RTO?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "The recovery point objective (RPO) is \"1 hour\" and the recovery time objective (RTO) is \"4 hours\"."
+      },
+      {
+        "question": "Which security certifications does Nimbus hold?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Nimbus holds \"SOC 2 Type II and ISO 27001 certifications, renewed annually\" [S1]."
+      },
+      {
+        "question": "What caused the churn increase in Q3 2026 according to the board report?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Customer churn rose in Q3 2026 due to two main causes: the 1 July Starter price increase, which caused Starter customers in APAC to churn at 24.8%, and an APAC support staffing gap following the departure of two Singapore engineers in June, which increased median APAC resolution times to 83.6 hours [S1, S2]."
+      },
+      {
+        "question": "What actions did the board approve after Q3?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "The board approved four actions: 1) A retention offer for at-risk Starter accounts providing a \"20% discount for 3 months (within account-manager authority)\"; 2) To \"Hire three APAC support engineers by November 2026; interim cover from the Europe team for P1 tickets\"; 3) To \"Introduce an annual Starter plan at the old effective price ($29 per seat with annual prepayment) to reduce price-driven churn\"; and 4) A \"Weekly churn and support SLA review until Q4 close\". [S1]"
+      },
+      {
+        "question": "How much extra Starter churn did finance consider acceptable for the price rise?",
+        "type": "answerable",
+        "correct": true,
+        "citation_correct": true,
+        "answer": "Finance modelled up to \"2 percentage points of additional Starter churn as acceptable\" [S1]."
+      },
+      {
+        "question": "What is Nimbus's parental leave policy?",
+        "type": "unanswerable",
+        "correct": true,
+        "answer": "The provided sources do not contain any information regarding Nimbus's parental leave policy."
+      },
+      {
+        "question": "Who is the CEO of Nimbus?",
+        "type": "unanswerable",
+        "correct": true,
+        "answer": "I am sorry, but the provided sources do not contain information about who the CEO of Nimbus is."
+      },
+      {
+        "question": "What was the price of the Growth plan in 2024?",
+        "type": "unanswerable",
+        "correct": true,
+        "answer": "The provided documents do not contain information about the price of the Growth plan in 2024."
+      }
+    ]
+  },
+  "routing": {
+    "accuracy": 1.0,
+    "cases": [
+      {
+        "question": "How many customers churned in Q3 2026?",
+        "expected": "data",
+        "got": "data",
+        "correct": true
+      },
+      {
+        "question": "Show monthly revenue for 2026",
+        "expected": "data",
+        "got": "data",
+        "correct": true
+      },
+      {
+        "question": "Top 5 industries by revenue",
+        "expected": "data",
+        "got": "data",
+        "correct": true
+      },
+      {
+        "question": "What is our refund policy?",
+        "expected": "docs",
+        "got": "docs",
+        "correct": true
+      },
+      {
+        "question": "How is churn defined?",
+        "expected": "docs",
+        "got": "docs",
+        "correct": true
+      },
+      {
+        "question": "Who handles escalations for Enterprise accounts?",
+        "expected": "docs",
+        "got": "docs",
+        "correct": true
+      },
+      {
+        "question": "Why did churn rise in Q3 and does the data back it up?",
+        "expected": "both",
+        "got": "both",
+        "correct": true
+      },
+      {
+        "question": "Is APAC support meeting the resolution targets in the handbook?",
+        "expected": "both",
+        "got": "both",
+        "correct": true
+      },
+      {
+        "question": "Hi, what can you do?",
+        "expected": "general",
+        "got": "general",
+        "correct": true
+      }
+    ]
+  },
+  "cost": {
+    "llm_calls": 78,
+    "median_latency_s": 0.6,
+    "input_tokens": 32933,
+    "output_tokens": 4395
+  },
+  "generated_at_full": "2026-12-11T06:07:20+00:00",
+  "runtime_s": 306.6
 }
