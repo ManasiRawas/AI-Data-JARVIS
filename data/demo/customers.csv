@@ -1,0 +1,1401 @@
+customer_id,company,industry,region,plan,signup_date,seats,churn_date,status
+C10000,North Health,Retail,Europe,Growth,2025-12-24,16,,active
+C10001,Nova Studio,Media,LATAM,Starter,2026-08-14,2,,active
+C10002,Red Studio,Healthcare,LATAM,Growth,2026-04-13,17,,active
+C10003,Bright Capital,Media,LATAM,Starter,2025-04-18,4,,active
+C10004,Bright Systems,Healthcare,Europe,Starter,2025-06-16,3,2026-07-31,churned
+C10005,Cedar Systems,Manufacturing,APAC,Growth,2026-07-17,28,,active
+C10006,Silver Health,Finance,APAC,Enterprise,2025-01-27,220,,active
+C10007,Cedar Retail,Software,North America,Starter,2026-06-22,7,,active
+C10008,North Works,Software,LATAM,Starter,2026-05-20,7,,active
+C10009,Apex Capital,Retail,North America,Starter,2025-09-23,7,2025-09-30,churned
+C10010,Cedar Group,Education,Europe,Growth,2025-06-01,22,,active
+C10011,Lumen Works,Education,North America,Enterprise,2025-05-19,223,,active
+C10012,North Systems,Retail,North America,Starter,2025-05-07,7,2026-03-31,churned
+C10013,Silver Retail,Media,North America,Starter,2025-09-01,7,,active
+C10014,Quantum Studio,Healthcare,LATAM,Starter,2025-10-01,9,,active
+C10015,Bright Learning,Software,North America,Enterprise,2025-11-23,180,,active
+C10016,Lumen Group,Finance,LATAM,Starter,2026-11-17,5,,active
+C10017,Cedar Capital,Finance,North America,Starter,2026-05-02,6,,active
+C10018,Cedar Labs,Software,North America,Growth,2025-12-15,31,,active
+C10019,Red Retail,Healthcare,North America,Enterprise,2026-11-24,179,,active
+C10020,Bright Logistics,Education,LATAM,Growth,2025-04-25,28,,active
+C10021,Red Labs,Healthcare,North America,Starter,2025-03-01,7,,active
+C10022,Nova Works,Healthcare,APAC,Starter,2025-12-08,2,2026-02-28,churned
+C10023,Red Systems,Retail,North America,Starter,2025-01-21,9,2026-11-30,churned
+C10024,Silver Retail,Healthcare,LATAM,Enterprise,2025-01-06,246,,active
+C10025,Cedar Logistics,Retail,APAC,Growth,2025-10-18,13,2025-10-31,churned
+C10026,Quantum Health,Retail,North America,Starter,2025-09-18,3,2026-09-30,churned
+C10027,Atlas Studio,Retail,Europe,Starter,2026-09-01,7,,active
+C10028,Silver Works,Software,North America,Growth,2026-01-06,8,2026-06-30,churned
+C10029,Red Logistics,Software,Europe,Starter,2025-10-21,2,,active
+C10030,Atlas Group,Healthcare,North America,Growth,2025-10-23,32,,active
+C10031,Quantum Retail,Finance,APAC,Enterprise,2025-05-16,83,,active
+C10032,Silver Works,Software,Europe,Enterprise,2025-01-23,76,,active
+C10033,Pine Retail,Finance,North America,Growth,2025-04-04,37,,active
+C10034,Bright Group,Education,North America,Growth,2026-02-07,35,2026-10-31,churned
+C10035,Atlas Retail,Education,LATAM,Starter,2025-04-24,5,2025-09-30,churned
+C10036,Lumen Group,Finance,North America,Starter,2025-07-02,8,2026-03-31,churned
+C10037,North Studio,Education,North America,Starter,2025-01-16,6,,active
+C10038,Pine Group,Finance,North America,Growth,2026-06-17,16,,active
+C10039,Nova Works,Media,Europe,Growth,2025-03-13,14,,active
+C10040,Cedar Labs,Manufacturing,Europe,Growth,2025-05-10,25,,active
+C10041,Pine Health,Healthcare,Europe,Enterprise,2026-07-26,147,,active
+C10042,Apex Labs,Software,North America,Starter,2025-10-25,5,,active
+C10043,Nova Health,Media,North America,Starter,2026-06-06,2,,active
+C10044,Nova Logistics,Software,APAC,Starter,2026-01-18,6,,active
+C10045,Lumen Capital,Healthcare,North America,Starter,2026-03-05,6,,active
+C10046,Nova Retail,Retail,North America,Enterprise,2025-02-04,168,,active
+C10047,Red Group,Education,Europe,Growth,2025-11-25,38,,active
+C10048,Pine Logistics,Software,North America,Starter,2025-10-17,3,2026-08-31,churned
+C10049,Red Labs,Manufacturing,APAC,Starter,2026-07-05,7,,active
+C10050,Silver Systems,Education,North America,Growth,2025-07-07,19,,active
+C10051,Apex Labs,Healthcare,North America,Enterprise,2025-12-23,179,,active
+C10052,Pine Works,Software,Europe,Growth,2025-01-23,27,2025-05-31,churned
+C10053,Bright Systems,Finance,North America,Starter,2025-07-06,6,2025-07-31,churned
+C10054,North Systems,Finance,APAC,Starter,2025-06-06,5,,active
+C10055,Quantum Logistics,Education,North America,Growth,2025-03-22,18,2025-08-31,churned
+C10056,Quantum Retail,Healthcare,Europe,Enterprise,2026-05-27,179,,active
+C10057,North Studio,Software,Europe,Starter,2025-07-12,8,,active
+C10058,Blue Retail,Retail,APAC,Starter,2026-11-27,9,,active
+C10059,Pine Studio,Finance,North America,Starter,2025-12-17,5,,active
+C10060,Blue Studio,Retail,APAC,Starter,2025-12-26,4,2026-07-31,churned
+C10061,Apex Health,Software,LATAM,Starter,2026-01-17,4,,active
+C10062,Cedar Logistics,Healthcare,North America,Growth,2026-02-16,35,,active
+C10063,North Systems,Retail,North America,Growth,2025-03-11,25,,active
+C10064,Cedar Learning,Healthcare,APAC,Starter,2025-08-25,4,,active
+C10065,Cedar Health,Education,North America,Starter,2025-05-14,9,2025-06-30,churned
+C10066,Red Systems,Retail,North America,Starter,2025-08-04,8,,active
+C10067,Lumen Logistics,Media,North America,Growth,2025-02-18,31,,active
+C10068,Red Capital,Software,Europe,Starter,2026-10-07,8,,active
+C10069,Quantum Retail,Media,LATAM,Starter,2025-04-04,7,2025-11-30,churned
+C10070,Red Group,Healthcare,APAC,Growth,2026-02-01,15,,active
+C10071,Cedar Capital,Retail,Europe,Enterprise,2025-06-25,66,,active
+C10072,Silver Logistics,Education,Europe,Starter,2026-07-05,8,,active
+C10073,Nova Works,Retail,LATAM,Enterprise,2026-01-23,209,,active
+C10074,Quantum Systems,Education,Europe,Starter,2025-03-23,4,,active
+C10075,Pine Systems,Finance,LATAM,Starter,2026-06-06,5,,active
+C10076,Pine Studio,Manufacturing,APAC,Enterprise,2026-09-15,162,,active
+C10077,Quantum Capital,Finance,APAC,Enterprise,2026-08-07,171,,active
+C10078,Red Group,Retail,APAC,Starter,2025-11-17,7,2026-07-31,churned
+C10079,Bright Health,Healthcare,North America,Growth,2025-03-11,25,,active
+C10080,Nova Systems,Software,North America,Growth,2025-04-23,24,,active
+C10081,Atlas Works,Manufacturing,North America,Starter,2026-09-21,8,,active
+C10082,North Logistics,Retail,LATAM,Growth,2025-11-15,8,,active
+C10083,Atlas Group,Education,LATAM,Growth,2025-04-14,9,2025-09-30,churned
+C10084,Atlas Learning,Healthcare,Europe,Starter,2026-07-05,9,,active
+C10085,Apex Capital,Finance,North America,Starter,2026-01-09,2,,active
+C10086,Pine Labs,Healthcare,North America,Growth,2025-11-19,12,,active
+C10087,Pine Works,Education,Europe,Growth,2025-07-21,16,,active
+C10088,Pine Works,Manufacturing,Europe,Starter,2025-08-10,5,,active
+C10089,Bright Retail,Education,North America,Growth,2025-05-06,14,,active
+C10090,Lumen Learning,Finance,North America,Starter,2025-01-09,2,,active
+C10091,Apex Group,Education,Europe,Starter,2026-07-20,7,,active
+C10092,Pine Systems,Finance,APAC,Starter,2025-09-12,7,,active
+C10093,North Studio,Media,North America,Growth,2025-11-21,11,,active
+C10094,Blue Capital,Software,North America,Starter,2025-06-05,2,2025-09-30,churned
+C10095,Apex Works,Media,North America,Growth,2026-04-03,10,,active
+C10096,Cedar Capital,Retail,Europe,Enterprise,2025-01-17,89,,active
+C10097,Lumen Health,Media,Europe,Starter,2025-07-16,6,,active
+C10098,Silver Logistics,Education,Europe,Starter,2025-01-16,8,,active
+C10099,Silver Learning,Media,APAC,Starter,2025-03-17,2,2025-07-31,churned
+C10100,Cedar Works,Software,Europe,Starter,2026-10-19,2,,active
+C10101,Nova Studio,Software,North America,Enterprise,2026-01-27,206,,active
+C10102,Cedar Retail,Software,APAC,Growth,2025-08-09,22,,active
+C10103,Bright Studio,Finance,APAC,Starter,2025-10-09,4,,active
+C10104,Nova Works,Software,APAC,Growth,2026-07-07,35,,active
+C10105,North Works,Manufacturing,North America,Starter,2025-07-13,4,,active
+C10106,Cedar Labs,Media,North America,Growth,2025-12-14,35,,active
+C10107,North Logistics,Healthcare,Europe,Starter,2026-02-26,6,,active
+C10108,Quantum Retail,Retail,LATAM,Growth,2025-07-05,14,,active
+C10109,Pine Works,Education,Europe,Starter,2025-10-04,9,,active
+C10110,Apex Retail,Media,Europe,Growth,2026-04-23,35,,active
+C10111,Pine Learning,Software,North America,Growth,2026-08-25,17,,active
+C10112,North Logistics,Finance,LATAM,Growth,2025-03-02,28,,active
+C10113,Apex Logistics,Retail,North America,Growth,2026-09-10,15,,active
+C10114,Quantum Works,Finance,Europe,Starter,2025-01-16,3,2026-11-30,churned
+C10115,Quantum Capital,Healthcare,Europe,Growth,2026-04-10,19,,active
+C10116,Silver Retail,Healthcare,APAC,Growth,2026-05-05,18,,active
+C10117,Apex Logistics,Software,APAC,Growth,2025-03-27,32,2026-08-31,churned
+C10118,Blue Studio,Media,Europe,Starter,2025-08-04,4,2026-02-28,churned
+C10119,Red Retail,Healthcare,North America,Starter,2026-05-11,9,2026-09-30,churned
+C10120,Nova Health,Media,LATAM,Enterprise,2025-01-18,172,,active
+C10121,North Studio,Retail,Europe,Growth,2026-01-07,12,,active
+C10122,Lumen Retail,Manufacturing,North America,Enterprise,2026-05-20,56,,active
+C10123,Quantum Systems,Media,North America,Starter,2025-10-06,2,,active
+C10124,Lumen Labs,Manufacturing,APAC,Enterprise,2026-03-26,233,,active
+C10125,North Learning,Healthcare,APAC,Growth,2025-04-19,17,,active
+C10126,Red Group,Education,Europe,Starter,2025-04-27,4,,active
+C10127,Blue Logistics,Healthcare,Europe,Enterprise,2025-07-18,107,,active
+C10128,Apex Systems,Media,Europe,Growth,2025-04-08,31,,active
+C10129,Apex Systems,Manufacturing,LATAM,Starter,2025-07-07,7,,active
+C10130,Lumen Labs,Healthcare,Europe,Starter,2026-10-17,7,,active
+C10131,Pine Group,Finance,APAC,Starter,2025-11-14,7,2026-08-31,churned
+C10132,Red Learning,Media,APAC,Starter,2025-06-26,8,,active
+C10133,Bright Retail,Software,APAC,Growth,2025-05-08,31,,active
+C10134,Lumen Labs,Retail,Europe,Growth,2026-10-08,14,,active
+C10135,North Studio,Retail,North America,Growth,2025-09-23,20,,active
+C10136,Red Learning,Software,APAC,Growth,2026-11-21,14,,active
+C10137,Silver Systems,Education,APAC,Starter,2025-10-10,5,2026-07-31,churned
+C10138,Atlas Retail,Education,LATAM,Starter,2025-10-14,7,2025-12-31,churned
+C10139,Nova Learning,Retail,North America,Enterprise,2026-08-17,237,,active
+C10140,Nova Works,Manufacturing,North America,Growth,2026-03-23,35,,active
+C10141,Blue Works,Retail,Europe,Starter,2025-11-25,2,,active
+C10142,Blue Capital,Media,APAC,Growth,2025-08-13,17,,active
+C10143,Red Learning,Education,North America,Starter,2026-07-07,2,2026-08-31,churned
+C10144,Red Learning,Finance,Europe,Starter,2025-08-03,5,,active
+C10145,Atlas Studio,Finance,North America,Enterprise,2026-09-26,43,,active
+C10146,Nova Group,Retail,LATAM,Starter,2025-02-21,8,,active
+C10147,Cedar Health,Retail,North America,Growth,2025-08-14,34,,active
+C10148,Red Systems,Healthcare,North America,Starter,2025-10-23,9,,active
+C10149,Nova Works,Finance,APAC,Enterprise,2026-10-18,148,,active
+C10150,Lumen Learning,Finance,North America,Growth,2025-05-15,15,2025-06-30,churned
+C10151,Quantum Labs,Education,Europe,Starter,2026-05-08,7,,active
+C10152,Blue Systems,Manufacturing,North America,Growth,2026-02-05,14,,active
+C10153,Nova Labs,Software,North America,Growth,2026-03-19,28,2026-03-31,churned
+C10154,Bright Systems,Manufacturing,North America,Starter,2026-01-04,7,,active
+C10155,Red Capital,Retail,North America,Growth,2026-10-20,34,,active
+C10156,North Works,Software,Europe,Starter,2025-06-11,5,,active
+C10157,Apex Studio,Healthcare,North America,Starter,2025-08-16,6,,active
+C10158,Silver Retail,Manufacturing,Europe,Starter,2025-04-01,9,,active
+C10159,Cedar Learning,Media,LATAM,Starter,2025-01-24,4,2026-06-30,churned
+C10160,Nova Works,Manufacturing,Europe,Enterprise,2025-04-18,220,,active
+C10161,Blue Works,Software,North America,Starter,2026-08-13,2,2026-10-31,churned
+C10162,Nova Labs,Software,LATAM,Starter,2026-06-15,9,,active
+C10163,Nova Learning,Healthcare,North America,Starter,2025-02-01,5,,active
+C10164,Nova Logistics,Software,North America,Growth,2025-12-23,19,,active
+C10165,Bright Group,Retail,Europe,Enterprise,2025-09-25,80,,active
+C10166,Bright Group,Retail,Europe,Growth,2025-12-27,22,,active
+C10167,North Learning,Education,North America,Growth,2026-01-16,37,,active
+C10168,Nova Retail,Education,Europe,Starter,2025-06-25,9,,active
+C10169,Bright Learning,Manufacturing,Europe,Growth,2026-10-17,32,,active
+C10170,Silver Works,Software,Europe,Starter,2025-09-27,9,2026-04-30,churned
+C10171,Bright Systems,Software,North America,Growth,2026-01-17,17,,active
+C10172,Nova Retail,Manufacturing,Europe,Growth,2026-01-10,36,,active
+C10173,Apex Logistics,Media,Europe,Starter,2025-04-02,6,,active
+C10174,Quantum Systems,Education,North America,Growth,2025-02-04,8,,active
+C10175,Red Studio,Education,Europe,Starter,2025-08-08,5,,active
+C10176,Red Labs,Media,Europe,Starter,2026-04-20,9,,active
+C10177,Lumen Studio,Retail,Europe,Starter,2026-05-03,6,,active
+C10178,Blue Logistics,Manufacturing,APAC,Enterprise,2026-03-05,77,,active
+C10179,Red Logistics,Media,APAC,Starter,2025-02-18,9,,active
+C10180,Bright Capital,Media,Europe,Growth,2026-08-20,39,,active
+C10181,Atlas Retail,Healthcare,North America,Starter,2026-05-24,4,,active
+C10182,Lumen Systems,Software,LATAM,Growth,2026-07-19,28,,active
+C10183,Pine Retail,Manufacturing,North America,Starter,2025-10-18,6,,active
+C10184,Quantum Learning,Software,APAC,Starter,2026-08-11,2,,active
+C10185,Nova Works,Software,Europe,Growth,2025-01-22,24,,active
+C10186,North Group,Education,Europe,Growth,2025-01-18,11,,active
+C10187,Atlas Logistics,Finance,APAC,Enterprise,2025-01-09,240,2026-07-31,churned
+C10188,North Retail,Manufacturing,Europe,Starter,2025-05-05,2,,active
+C10189,Nova Learning,Finance,LATAM,Growth,2025-05-01,14,,active
+C10190,Blue Labs,Retail,APAC,Starter,2025-04-26,4,,active
+C10191,Cedar Systems,Media,North America,Starter,2025-11-12,7,,active
+C10192,Quantum Capital,Finance,Europe,Starter,2025-01-25,3,,active
+C10193,Blue Studio,Manufacturing,APAC,Starter,2025-12-05,2,,active
+C10194,Apex Learning,Education,North America,Growth,2025-03-04,38,2026-01-31,churned
+C10195,Atlas Group,Finance,Europe,Growth,2026-02-09,25,2026-02-28,churned
+C10196,Pine Group,Retail,LATAM,Starter,2025-01-06,3,,active
+C10197,Nova Systems,Software,North America,Growth,2025-06-07,38,,active
+C10198,Quantum Studio,Software,North America,Enterprise,2026-09-03,237,,active
+C10199,Red Systems,Finance,North America,Growth,2025-11-05,31,,active
+C10200,Quantum Learning,Finance,North America,Growth,2026-05-04,12,,active
+C10201,Silver Retail,Healthcare,North America,Growth,2026-01-19,9,,active
+C10202,Atlas Capital,Manufacturing,Europe,Starter,2025-12-24,2,2026-09-30,churned
+C10203,Red Group,Media,APAC,Enterprise,2025-04-17,246,,active
+C10204,Lumen Studio,Software,Europe,Starter,2025-11-15,6,2026-03-31,churned
+C10205,North Group,Education,Europe,Starter,2025-01-23,6,2026-11-30,churned
+C10206,North Systems,Manufacturing,North America,Growth,2026-05-24,30,,active
+C10207,Bright Labs,Healthcare,North America,Starter,2026-10-27,6,,active
+C10208,Atlas Systems,Healthcare,LATAM,Starter,2026-07-25,6,,active
+C10209,Atlas Works,Healthcare,North America,Starter,2025-01-07,9,,active
+C10210,Cedar Systems,Healthcare,LATAM,Starter,2025-06-13,9,,active
+C10211,Atlas Studio,Manufacturing,North America,Starter,2025-06-26,6,,active
+C10212,Lumen Works,Media,Europe,Starter,2025-02-26,6,,active
+C10213,Cedar Labs,Software,Europe,Starter,2026-01-21,3,,active
+C10214,Apex Logistics,Software,North America,Growth,2026-05-22,20,,active
+C10215,Apex Health,Manufacturing,North America,Starter,2025-06-16,5,,active
+C10216,Blue Capital,Software,Europe,Starter,2026-07-27,9,,active
+C10217,Red Capital,Education,North America,Growth,2026-05-27,31,,active
+C10218,Lumen Studio,Software,North America,Starter,2025-03-20,7,,active
+C10219,Blue Labs,Finance,North America,Starter,2026-04-14,5,,active
+C10220,North Works,Software,North America,Growth,2026-07-01,35,,active
+C10221,Atlas Group,Education,Europe,Starter,2025-04-01,3,,active
+C10222,Bright Retail,Finance,North America,Starter,2025-11-03,5,2026-07-31,churned
+C10223,Cedar Learning,Healthcare,North America,Starter,2026-01-04,5,,active
+C10224,North Labs,Education,Europe,Starter,2025-12-08,8,,active
+C10225,Apex Learning,Retail,APAC,Starter,2025-02-09,2,2025-05-31,churned
+C10226,Pine Health,Education,North America,Starter,2026-01-08,3,,active
+C10227,Silver Logistics,Healthcare,LATAM,Starter,2026-01-19,2,,active
+C10228,Pine Learning,Healthcare,Europe,Starter,2026-06-07,7,,active
+C10229,Pine Systems,Software,LATAM,Growth,2026-05-16,11,,active
+C10230,Lumen Group,Manufacturing,North America,Starter,2025-06-22,9,,active
+C10231,Pine Studio,Software,North America,Starter,2026-03-19,6,,active
+C10232,Apex Health,Healthcare,North America,Starter,2026-07-02,3,2026-08-31,churned
+C10233,Silver Health,Finance,LATAM,Starter,2026-08-01,4,,active
+C10234,Pine Works,Manufacturing,Europe,Starter,2025-03-15,3,,active
+C10235,Lumen Systems,Manufacturing,APAC,Growth,2025-01-07,13,2026-09-30,churned
+C10236,Atlas Logistics,Software,APAC,Growth,2026-01-01,10,,active
+C10237,Pine Health,Retail,North America,Growth,2025-04-15,31,,active
+C10238,Lumen Labs,Healthcare,North America,Starter,2025-11-05,2,2026-10-31,churned
+C10239,Bright Learning,Finance,North America,Growth,2026-09-18,27,,active
+C10240,Lumen Systems,Software,Europe,Growth,2025-07-16,27,2026-07-31,churned
+C10241,Blue Logistics,Media,APAC,Growth,2025-05-12,34,,active
+C10242,Blue Studio,Retail,North America,Growth,2025-09-13,15,,active
+C10243,North Works,Manufacturing,LATAM,Starter,2026-01-06,3,,active
+C10244,Silver Works,Manufacturing,Europe,Growth,2025-02-04,21,,active
+C10245,Lumen Labs,Media,North America,Starter,2025-07-09,6,,active
+C10246,Lumen Works,Media,APAC,Growth,2025-03-07,15,2026-04-30,churned
+C10247,Silver Learning,Education,North America,Growth,2026-01-21,16,,active
+C10248,Silver Logistics,Healthcare,APAC,Starter,2026-06-22,7,,active
+C10249,Apex Learning,Education,Europe,Growth,2025-07-20,23,,active
+C10250,Apex Capital,Retail,Europe,Starter,2025-07-10,9,,active
+C10251,Blue Retail,Education,North America,Starter,2025-11-07,5,,active
+C10252,Quantum Logistics,Retail,North America,Growth,2025-04-27,29,,active
+C10253,Pine Group,Education,APAC,Growth,2025-05-26,26,,active
+C10254,North Learning,Manufacturing,Europe,Starter,2025-06-23,3,,active
+C10255,Cedar Retail,Finance,Europe,Growth,2025-09-02,26,2026-01-31,churned
+C10256,Quantum Health,Manufacturing,APAC,Starter,2025-02-16,8,2025-08-31,churned
+C10257,Silver Capital,Healthcare,LATAM,Starter,2026-04-07,9,2026-07-31,churned
+C10258,Quantum Retail,Finance,North America,Starter,2025-11-03,2,2026-05-31,churned
+C10259,Blue Health,Retail,LATAM,Growth,2025-06-12,27,,active
+C10260,Lumen Learning,Healthcare,North America,Starter,2025-02-26,6,2026-01-31,churned
+C10261,Pine Works,Software,Europe,Growth,2026-04-22,19,,active
+C10262,Bright Logistics,Media,North America,Starter,2025-03-09,4,,active
+C10263,Silver Group,Healthcare,North America,Starter,2025-03-16,8,,active
+C10264,Atlas Health,Education,Europe,Starter,2025-03-26,5,2026-03-31,churned
+C10265,Red Group,Manufacturing,Europe,Starter,2025-02-19,3,,active
+C10266,Quantum Systems,Education,Europe,Enterprise,2026-08-11,214,,active
+C10267,Nova Labs,Finance,APAC,Enterprise,2025-05-26,202,,active
+C10268,North Retail,Manufacturing,LATAM,Enterprise,2025-06-14,181,,active
+C10269,Bright Group,Retail,North America,Starter,2026-06-10,6,,active
+C10270,Lumen Learning,Software,North America,Growth,2025-12-18,34,,active
+C10271,Apex Learning,Manufacturing,Europe,Starter,2025-04-05,4,2026-10-31,churned
+C10272,Quantum Works,Media,Europe,Starter,2025-08-02,8,,active
+C10273,Nova Labs,Software,North America,Growth,2026-07-12,32,,active
+C10274,Bright Studio,Finance,Europe,Starter,2025-07-03,6,,active
+C10275,Red Studio,Media,APAC,Starter,2026-03-16,2,,active
+C10276,Silver Works,Finance,LATAM,Enterprise,2025-02-21,108,,active
+C10277,Quantum Studio,Education,LATAM,Starter,2026-03-04,2,2026-03-31,churned
+C10278,Atlas Systems,Healthcare,APAC,Growth,2026-04-04,16,,active
+C10279,Blue Health,Finance,North America,Starter,2026-06-02,4,,active
+C10280,Apex Group,Healthcare,APAC,Starter,2026-02-02,6,,active
+C10281,Bright Retail,Healthcare,APAC,Starter,2025-07-20,6,,active
+C10282,Silver Labs,Manufacturing,North America,Starter,2025-02-17,8,,active
+C10283,Blue Group,Manufacturing,LATAM,Starter,2025-10-27,7,,active
+C10284,Red Systems,Retail,North America,Starter,2026-04-05,6,,active
+C10285,Bright Capital,Software,APAC,Starter,2025-04-26,4,,active
+C10286,Red Health,Media,APAC,Starter,2025-05-21,7,,active
+C10287,Bright Studio,Software,LATAM,Starter,2025-10-11,6,,active
+C10288,Nova Systems,Finance,Europe,Enterprise,2026-04-17,170,,active
+C10289,Pine Studio,Finance,LATAM,Growth,2026-08-13,39,,active
+C10290,Quantum Retail,Education,North America,Growth,2025-03-01,9,,active
+C10291,Atlas Health,Healthcare,North America,Starter,2025-04-23,9,,active
+C10292,Pine Works,Software,North America,Growth,2026-05-02,37,,active
+C10293,Pine Learning,Healthcare,Europe,Growth,2026-01-27,31,,active
+C10294,Silver Capital,Media,Europe,Starter,2026-03-24,6,,active
+C10295,Cedar Logistics,Finance,North America,Starter,2026-11-10,4,,active
+C10296,Pine Group,Finance,North America,Starter,2026-09-26,5,,active
+C10297,Blue Retail,Software,Europe,Starter,2026-06-26,5,2026-09-30,churned
+C10298,Bright Capital,Media,Europe,Starter,2026-04-04,5,,active
+C10299,North Capital,Media,APAC,Enterprise,2025-08-19,209,,active
+C10300,Silver Health,Software,Europe,Starter,2026-01-07,5,2026-09-30,churned
+C10301,Cedar Group,Education,APAC,Growth,2025-04-04,36,2025-10-31,churned
+C10302,Bright Works,Manufacturing,APAC,Enterprise,2026-04-06,221,,active
+C10303,Quantum Learning,Software,Europe,Growth,2026-04-13,38,,active
+C10304,Nova Group,Healthcare,North America,Starter,2026-03-15,8,2026-05-31,churned
+C10305,Nova Capital,Manufacturing,North America,Starter,2025-09-01,5,,active
+C10306,Lumen Capital,Media,North America,Enterprise,2025-07-18,109,,active
+C10307,Atlas Logistics,Finance,North America,Starter,2025-08-12,4,,active
+C10308,Silver Health,Healthcare,North America,Starter,2025-01-21,6,,active
+C10309,Quantum Group,Education,North America,Growth,2026-06-15,18,,active
+C10310,Lumen Labs,Healthcare,Europe,Growth,2025-11-14,32,,active
+C10311,Bright Learning,Manufacturing,North America,Growth,2025-07-22,33,2025-12-31,churned
+C10312,Apex Health,Software,APAC,Growth,2025-11-02,18,2026-08-31,churned
+C10313,Lumen Systems,Media,Europe,Growth,2026-03-09,38,,active
+C10314,Nova Labs,Retail,North America,Starter,2025-07-19,7,,active
+C10315,Cedar Retail,Software,North America,Starter,2026-06-18,6,2026-09-30,churned
+C10316,Silver Health,Software,North America,Growth,2026-09-07,28,,active
+C10317,Atlas Systems,Media,North America,Starter,2025-07-18,5,,active
+C10318,Lumen Logistics,Media,Europe,Growth,2025-03-11,14,2025-09-30,churned
+C10319,Blue Systems,Finance,North America,Starter,2026-04-15,7,2026-08-31,churned
+C10320,North Works,Manufacturing,North America,Starter,2026-11-24,4,,active
+C10321,Lumen Studio,Retail,APAC,Enterprise,2025-03-17,128,,active
+C10322,Cedar Health,Media,Europe,Starter,2026-03-19,5,,active
+C10323,Atlas Labs,Healthcare,Europe,Growth,2026-06-13,26,,active
+C10324,Apex Capital,Education,Europe,Starter,2026-09-17,9,,active
+C10325,Silver Works,Healthcare,Europe,Enterprise,2025-03-17,79,,active
+C10326,Bright Studio,Software,North America,Starter,2025-02-04,7,2025-09-30,churned
+C10327,Lumen Systems,Media,Europe,Growth,2026-11-13,11,2026-11-30,churned
+C10328,Apex Capital,Manufacturing,Europe,Growth,2025-02-08,22,,active
+C10329,Cedar Logistics,Finance,North America,Starter,2025-03-25,5,2025-09-30,churned
+C10330,Silver Group,Media,APAC,Starter,2025-11-09,6,,active
+C10331,Lumen Labs,Software,North America,Starter,2025-09-04,4,,active
+C10332,Cedar Health,Finance,North America,Starter,2026-04-25,8,2026-04-30,churned
+C10333,Nova Works,Manufacturing,North America,Growth,2025-04-24,12,2026-03-31,churned
+C10334,Cedar Capital,Healthcare,APAC,Starter,2026-08-23,2,,active
+C10335,Lumen Logistics,Finance,APAC,Enterprise,2025-04-21,242,,active
+C10336,Blue Learning,Retail,Europe,Growth,2026-04-13,22,,active
+C10337,Nova Capital,Manufacturing,North America,Growth,2025-02-01,30,2026-10-31,churned
+C10338,Apex Learning,Retail,Europe,Starter,2025-09-11,5,2026-07-31,churned
+C10339,Atlas Studio,Software,APAC,Starter,2025-01-20,5,2025-07-31,churned
+C10340,Silver Learning,Retail,North America,Enterprise,2025-06-09,68,,active
+C10341,Nova Learning,Media,Europe,Enterprise,2025-06-10,248,,active
+C10342,Silver Systems,Finance,APAC,Starter,2026-03-26,4,2026-09-30,churned
+C10343,Pine Labs,Media,Europe,Growth,2025-09-14,11,,active
+C10344,Silver Labs,Finance,North America,Growth,2025-01-08,37,,active
+C10345,Cedar Capital,Software,Europe,Starter,2026-11-14,4,,active
+C10346,Red Works,Manufacturing,North America,Starter,2026-08-24,3,,active
+C10347,Cedar Studio,Finance,North America,Growth,2026-08-20,36,,active
+C10348,Atlas Logistics,Software,Europe,Enterprise,2025-05-15,60,,active
+C10349,North Studio,Software,LATAM,Enterprise,2025-08-14,243,,active
+C10350,Quantum Health,Software,North America,Starter,2025-04-22,9,,active
+C10351,North Studio,Finance,North America,Starter,2025-03-18,8,,active
+C10352,Silver Capital,Education,Europe,Starter,2025-01-23,4,,active
+C10353,Pine Labs,Software,LATAM,Starter,2025-10-06,3,,active
+C10354,Red Labs,Education,North America,Enterprise,2025-03-17,49,,active
+C10355,Nova Labs,Media,Europe,Starter,2025-03-02,6,2026-10-31,churned
+C10356,Quantum Retail,Media,North America,Growth,2026-07-18,16,,active
+C10357,Apex Studio,Retail,Europe,Starter,2025-09-19,2,2026-11-30,churned
+C10358,Silver Logistics,Retail,North America,Enterprise,2025-04-05,195,,active
+C10359,Apex Capital,Education,Europe,Starter,2026-02-27,2,,active
+C10360,Bright Learning,Manufacturing,North America,Growth,2025-05-19,36,,active
+C10361,Apex Group,Education,Europe,Growth,2025-10-03,35,,active
+C10362,Bright Group,Education,North America,Growth,2025-05-26,31,,active
+C10363,Red Labs,Healthcare,North America,Starter,2025-10-25,2,2025-12-31,churned
+C10364,Blue Systems,Media,North America,Starter,2026-01-01,6,,active
+C10365,Red Retail,Retail,North America,Starter,2025-10-11,2,,active
+C10366,Lumen Studio,Education,North America,Growth,2025-08-18,15,2026-05-31,churned
+C10367,Atlas Labs,Media,North America,Enterprise,2026-05-18,62,,active
+C10368,North Logistics,Education,Europe,Growth,2026-07-14,12,,active
+C10369,Pine Studio,Software,Europe,Growth,2025-04-08,30,,active
+C10370,Blue Systems,Retail,APAC,Starter,2025-03-26,8,,active
+C10371,Blue Works,Retail,Europe,Enterprise,2025-02-19,171,,active
+C10372,Nova Capital,Media,Europe,Growth,2026-11-06,11,,active
+C10373,Cedar Logistics,Healthcare,APAC,Growth,2026-09-12,14,,active
+C10374,Pine Logistics,Retail,APAC,Growth,2025-04-01,26,2026-09-30,churned
+C10375,Atlas Labs,Education,Europe,Starter,2026-10-22,5,,active
+C10376,Bright Labs,Finance,North America,Growth,2025-04-01,23,,active
+C10377,Blue Health,Healthcare,Europe,Growth,2025-10-08,38,,active
+C10378,Pine Group,Software,North America,Growth,2025-10-07,38,2026-06-30,churned
+C10379,Atlas Labs,Software,Europe,Starter,2026-08-09,3,,active
+C10380,Nova Health,Healthcare,North America,Growth,2025-01-13,14,,active
+C10381,Atlas Studio,Finance,Europe,Enterprise,2025-06-17,54,,active
+C10382,Silver Retail,Software,North America,Growth,2025-12-05,28,,active
+C10383,Red Retail,Manufacturing,APAC,Starter,2025-02-03,7,2026-09-30,churned
+C10384,Blue Capital,Retail,North America,Enterprise,2025-05-01,221,,active
+C10385,Blue Group,Education,Europe,Starter,2025-09-27,2,,active
+C10386,Atlas Capital,Education,APAC,Starter,2026-07-04,6,,active
+C10387,Bright Learning,Finance,North America,Growth,2026-04-17,25,,active
+C10388,North Labs,Education,Europe,Growth,2026-06-24,24,,active
+C10389,Lumen Capital,Healthcare,North America,Starter,2026-04-27,4,,active
+C10390,North Health,Retail,North America,Growth,2026-02-12,8,,active
+C10391,Lumen Works,Software,North America,Growth,2026-06-05,9,,active
+C10392,Blue Systems,Finance,North America,Starter,2026-02-18,8,2026-07-31,churned
+C10393,Silver Logistics,Finance,Europe,Starter,2026-03-20,7,,active
+C10394,Pine Health,Software,North America,Growth,2025-06-15,35,,active
+C10395,Quantum Works,Education,North America,Growth,2025-03-06,32,,active
+C10396,Quantum Learning,Retail,North America,Starter,2026-04-24,9,2026-09-30,churned
+C10397,Bright Learning,Finance,APAC,Starter,2025-03-03,4,2025-09-30,churned
+C10398,North Labs,Finance,Europe,Growth,2026-09-14,18,,active
+C10399,Lumen Group,Media,Europe,Starter,2025-12-12,3,,active
+C10400,Red Group,Education,Europe,Starter,2025-06-15,3,2025-07-31,churned
+C10401,Cedar Learning,Retail,APAC,Starter,2026-09-13,9,,active
+C10402,Silver Labs,Healthcare,Europe,Enterprise,2025-03-13,73,,active
+C10403,Quantum Labs,Manufacturing,Europe,Growth,2025-10-16,15,,active
+C10404,Lumen Logistics,Software,North America,Starter,2025-02-08,8,2025-06-30,churned
+C10405,North Studio,Manufacturing,Europe,Growth,2026-10-13,15,,active
+C10406,Silver Health,Healthcare,LATAM,Growth,2025-11-18,13,,active
+C10407,Bright Group,Media,Europe,Starter,2026-05-06,4,,active
+C10408,Silver Labs,Healthcare,Europe,Starter,2025-05-22,8,2026-10-31,churned
+C10409,Pine Health,Media,APAC,Starter,2026-05-19,3,,active
+C10410,Nova Retail,Retail,North America,Starter,2026-02-18,6,2026-03-31,churned
+C10411,Atlas Capital,Retail,North America,Starter,2026-01-08,3,,active
+C10412,Silver Works,Finance,APAC,Starter,2026-10-26,9,,active
+C10413,Blue Labs,Media,LATAM,Growth,2025-08-08,37,,active
+C10414,Cedar Group,Media,North America,Growth,2025-08-22,25,,active
+C10415,Pine Group,Healthcare,North America,Starter,2026-02-22,2,,active
+C10416,Apex Learning,Manufacturing,North America,Enterprise,2026-06-27,222,,active
+C10417,Nova Systems,Education,Europe,Growth,2025-06-19,34,,active
+C10418,North Logistics,Media,North America,Enterprise,2026-02-25,139,,active
+C10419,Atlas Studio,Media,Europe,Growth,2025-04-20,25,2026-05-31,churned
+C10420,Nova Health,Manufacturing,Europe,Growth,2025-11-14,22,2026-08-31,churned
+C10421,Pine Group,Education,North America,Growth,2026-04-25,9,,active
+C10422,Atlas Labs,Healthcare,APAC,Growth,2025-02-17,19,,active
+C10423,Atlas Health,Education,North America,Growth,2026-03-24,12,,active
+C10424,Red Studio,Manufacturing,Europe,Growth,2025-01-02,31,,active
+C10425,Pine Works,Software,North America,Starter,2026-10-06,7,,active
+C10426,North Studio,Healthcare,North America,Starter,2025-09-12,6,,active
+C10427,Silver Group,Education,Europe,Starter,2025-08-27,6,,active
+C10428,Red Group,Manufacturing,North America,Enterprise,2026-03-14,120,,active
+C10429,Nova Learning,Retail,Europe,Enterprise,2025-10-15,90,,active
+C10430,Red Retail,Retail,North America,Starter,2026-03-07,2,,active
+C10431,Bright Retail,Healthcare,North America,Starter,2025-02-16,4,,active
+C10432,North Retail,Manufacturing,North America,Starter,2025-11-27,5,2026-02-28,churned
+C10433,Cedar Capital,Healthcare,North America,Enterprise,2025-11-08,234,,active
+C10434,Cedar Retail,Software,APAC,Growth,2026-09-24,24,,active
+C10435,Quantum Studio,Media,LATAM,Enterprise,2025-01-11,194,,active
+C10436,Nova Group,Healthcare,North America,Growth,2025-09-16,22,,active
+C10437,Nova Logistics,Education,APAC,Starter,2026-01-16,7,2026-09-30,churned
+C10438,Bright Labs,Healthcare,Europe,Growth,2025-11-24,20,2026-08-31,churned
+C10439,Red Group,Manufacturing,North America,Enterprise,2025-02-01,234,2026-10-31,churned
+C10440,Pine Works,Manufacturing,North America,Growth,2025-12-01,11,,active
+C10441,Cedar Labs,Retail,APAC,Starter,2025-04-20,3,,active
+C10442,Nova Logistics,Software,North America,Starter,2025-04-11,8,,active
+C10443,Lumen Health,Healthcare,North America,Enterprise,2026-07-10,109,,active
+C10444,Lumen Studio,Software,Europe,Starter,2025-04-25,6,2026-07-31,churned
+C10445,Cedar Systems,Media,APAC,Growth,2025-09-19,34,,active
+C10446,Atlas Learning,Media,APAC,Starter,2026-04-01,9,,active
+C10447,Red Labs,Software,Europe,Growth,2026-02-20,22,,active
+C10448,Cedar Capital,Healthcare,North America,Starter,2025-11-16,4,,active
+C10449,Red Learning,Media,North America,Starter,2026-05-17,5,,active
+C10450,Lumen Logistics,Education,North America,Starter,2025-09-04,3,2025-10-31,churned
+C10451,North Capital,Healthcare,Europe,Starter,2025-12-03,8,2026-05-31,churned
+C10452,Silver Learning,Retail,LATAM,Starter,2026-05-12,9,2026-11-30,churned
+C10453,Red Health,Healthcare,North America,Enterprise,2026-02-16,249,,active
+C10454,Pine Works,Healthcare,Europe,Enterprise,2026-01-19,98,,active
+C10455,Atlas Systems,Finance,North America,Starter,2025-08-10,9,2026-04-30,churned
+C10456,Quantum Capital,Education,North America,Growth,2025-11-04,39,,active
+C10457,Atlas Studio,Finance,Europe,Starter,2025-08-20,8,,active
+C10458,Silver Labs,Retail,LATAM,Growth,2026-03-23,26,,active
+C10459,North Retail,Finance,North America,Starter,2025-07-20,5,2025-09-30,churned
+C10460,Pine Capital,Education,APAC,Growth,2025-09-06,20,,active
+C10461,Pine Systems,Healthcare,LATAM,Starter,2026-04-14,7,,active
+C10462,Red Retail,Media,North America,Starter,2025-10-27,4,,active
+C10463,Blue Learning,Education,LATAM,Starter,2025-06-20,3,2026-05-31,churned
+C10464,Pine Studio,Media,APAC,Starter,2026-06-10,5,,active
+C10465,Silver Learning,Retail,Europe,Starter,2025-07-04,4,,active
+C10466,Nova Retail,Finance,North America,Starter,2026-06-12,3,,active
+C10467,Red Learning,Retail,North America,Starter,2026-05-23,3,,active
+C10468,Lumen Learning,Media,North America,Starter,2025-09-08,9,2026-03-31,churned
+C10469,Cedar Logistics,Finance,APAC,Growth,2026-03-27,29,,active
+C10470,Pine Health,Manufacturing,APAC,Growth,2025-01-16,23,2025-12-31,churned
+C10471,North Retail,Software,North America,Enterprise,2025-07-25,239,,active
+C10472,North Health,Education,Europe,Growth,2026-07-06,25,,active
+C10473,Silver Works,Finance,North America,Starter,2025-11-22,8,,active
+C10474,North Retail,Media,APAC,Growth,2025-11-07,12,,active
+C10475,Lumen Capital,Finance,Europe,Starter,2026-01-11,4,,active
+C10476,Quantum Logistics,Software,LATAM,Starter,2026-02-06,2,,active
+C10477,Blue Systems,Manufacturing,APAC,Starter,2025-12-26,7,,active
+C10478,Cedar Retail,Education,North America,Starter,2025-08-16,8,,active
+C10479,Bright Capital,Software,North America,Starter,2025-04-16,4,,active
+C10480,Apex Capital,Software,Europe,Starter,2025-06-03,5,,active
+C10481,Atlas Labs,Healthcare,LATAM,Starter,2025-06-06,8,,active
+C10482,Quantum Studio,Education,North America,Starter,2025-08-12,2,,active
+C10483,Nova Labs,Manufacturing,North America,Starter,2026-11-15,5,,active
+C10484,Pine Capital,Software,North America,Starter,2025-07-03,5,,active
+C10485,Bright Studio,Healthcare,North America,Enterprise,2025-09-23,92,,active
+C10486,Blue Works,Media,North America,Growth,2025-07-14,19,,active
+C10487,Quantum Works,Manufacturing,North America,Starter,2025-11-19,4,2026-08-31,churned
+C10488,Apex Group,Software,North America,Growth,2026-10-01,32,,active
+C10489,Pine Capital,Manufacturing,Europe,Growth,2026-08-23,10,,active
+C10490,Atlas Group,Manufacturing,APAC,Starter,2025-07-05,2,2025-09-30,churned
+C10491,Silver Studio,Software,LATAM,Starter,2025-05-01,4,2026-04-30,churned
+C10492,Apex Group,Healthcare,North America,Starter,2026-07-15,2,,active
+C10493,Quantum Logistics,Healthcare,Europe,Starter,2025-10-27,4,,active
+C10494,Apex Learning,Manufacturing,Europe,Growth,2026-02-27,33,,active
+C10495,Red Capital,Manufacturing,North America,Starter,2025-02-25,5,,active
+C10496,Cedar Labs,Finance,Europe,Starter,2026-07-12,7,,active
+C10497,Bright Logistics,Finance,North America,Starter,2025-06-14,7,,active
+C10498,Quantum Studio,Software,North America,Growth,2025-10-12,25,,active
+C10499,Red Capital,Education,North America,Starter,2025-04-25,9,,active
+C10500,Pine Learning,Finance,APAC,Starter,2025-08-26,7,,active
+C10501,Red Learning,Media,North America,Growth,2026-06-05,34,,active
+C10502,Pine Health,Software,Europe,Growth,2026-06-15,38,,active
+C10503,Red Logistics,Education,Europe,Growth,2025-09-10,26,,active
+C10504,Nova Retail,Finance,North America,Starter,2026-04-21,4,,active
+C10505,Blue Labs,Finance,LATAM,Starter,2025-09-05,4,,active
+C10506,North Retail,Media,North America,Starter,2025-07-12,2,,active
+C10507,Apex Group,Manufacturing,North America,Starter,2025-11-19,3,,active
+C10508,Silver Studio,Healthcare,APAC,Starter,2025-04-25,3,,active
+C10509,Quantum Works,Finance,Europe,Starter,2025-06-25,6,2026-07-31,churned
+C10510,Cedar Studio,Healthcare,APAC,Enterprise,2026-02-21,56,,active
+C10511,Atlas Group,Software,North America,Enterprise,2026-04-26,53,,active
+C10512,Pine Logistics,Healthcare,North America,Starter,2025-01-03,2,2025-07-31,churned
+C10513,Nova Systems,Retail,APAC,Growth,2026-03-03,9,,active
+C10514,Silver Group,Finance,Europe,Starter,2026-05-12,8,,active
+C10515,Quantum Logistics,Education,APAC,Starter,2025-09-21,7,,active
+C10516,Atlas Studio,Media,North America,Enterprise,2025-02-04,170,,active
+C10517,Quantum Labs,Media,North America,Enterprise,2026-02-16,74,,active
+C10518,Pine Health,Education,APAC,Starter,2025-05-25,6,,active
+C10519,Bright Systems,Education,North America,Growth,2026-01-06,35,,active
+C10520,Bright Logistics,Healthcare,North America,Starter,2025-07-11,4,,active
+C10521,Atlas Studio,Retail,North America,Growth,2026-01-25,29,,active
+C10522,Quantum Studio,Finance,APAC,Starter,2025-05-20,5,2026-08-31,churned
+C10523,Pine Group,Media,North America,Starter,2025-09-15,6,,active
+C10524,Nova Studio,Manufacturing,Europe,Starter,2025-10-02,7,2026-08-31,churned
+C10525,Cedar Group,Healthcare,APAC,Growth,2026-01-02,37,,active
+C10526,Red Capital,Education,Europe,Growth,2025-04-14,20,,active
+C10527,Nova Learning,Retail,APAC,Enterprise,2026-10-11,67,,active
+C10528,Quantum Studio,Software,LATAM,Starter,2025-06-02,9,,active
+C10529,Blue Studio,Finance,North America,Growth,2025-06-19,17,,active
+C10530,Pine Systems,Healthcare,APAC,Enterprise,2025-05-27,234,,active
+C10531,Nova Health,Healthcare,Europe,Growth,2025-02-23,24,,active
+C10532,Atlas Retail,Manufacturing,North America,Starter,2025-08-10,4,,active
+C10533,Bright Systems,Software,North America,Starter,2026-04-06,9,,active
+C10534,Red Capital,Education,North America,Starter,2026-03-10,3,,active
+C10535,Blue Group,Education,North America,Starter,2025-04-16,2,,active
+C10536,Apex Learning,Finance,APAC,Growth,2025-03-21,16,,active
+C10537,Apex Learning,Education,Europe,Starter,2025-06-03,6,,active
+C10538,Silver Retail,Software,North America,Starter,2026-04-16,8,,active
+C10539,Atlas Studio,Media,APAC,Starter,2025-09-25,9,2026-02-28,churned
+C10540,Atlas Learning,Media,Europe,Growth,2026-09-14,29,,active
+C10541,Quantum Labs,Software,Europe,Starter,2026-01-01,3,,active
+C10542,Red Systems,Education,North America,Growth,2025-12-05,24,,active
+C10543,Pine Studio,Media,Europe,Growth,2026-04-27,30,,active
+C10544,Nova Systems,Software,LATAM,Starter,2026-04-17,8,,active
+C10545,Blue Works,Manufacturing,Europe,Growth,2025-07-16,30,,active
+C10546,Lumen Logistics,Finance,Europe,Starter,2025-05-16,8,,active
+C10547,Lumen Studio,Retail,Europe,Starter,2025-08-21,4,,active
+C10548,Atlas Health,Media,Europe,Growth,2025-09-12,20,2026-02-28,churned
+C10549,Apex Group,Finance,Europe,Starter,2025-03-19,6,,active
+C10550,Lumen Health,Retail,North America,Starter,2025-08-12,3,,active
+C10551,Bright Systems,Education,North America,Growth,2026-01-14,37,,active
+C10552,North Logistics,Education,North America,Growth,2025-03-09,31,,active
+C10553,Nova Labs,Healthcare,APAC,Growth,2025-03-12,22,,active
+C10554,Red Systems,Manufacturing,North America,Growth,2025-03-02,21,,active
+C10555,Pine Group,Software,North America,Growth,2025-05-06,22,2026-02-28,churned
+C10556,Red Works,Education,Europe,Starter,2026-10-01,2,,active
+C10557,Bright Logistics,Manufacturing,Europe,Enterprise,2025-01-08,158,,active
+C10558,Apex Studio,Manufacturing,LATAM,Starter,2025-04-07,8,2026-01-31,churned
+C10559,Silver Logistics,Retail,North America,Enterprise,2025-03-03,46,,active
+C10560,Atlas Capital,Manufacturing,North America,Growth,2025-09-27,39,,active
+C10561,Cedar Capital,Finance,North America,Starter,2025-01-08,8,2026-05-31,churned
+C10562,Pine Group,Software,Europe,Growth,2025-09-20,12,,active
+C10563,Cedar Studio,Finance,North America,Enterprise,2025-03-18,50,,active
+C10564,Red Health,Retail,Europe,Starter,2025-05-03,7,2026-07-31,churned
+C10565,Red Systems,Media,APAC,Growth,2026-05-15,39,,active
+C10566,North Logistics,Healthcare,North America,Starter,2025-04-17,4,,active
+C10567,Blue Works,Finance,Europe,Growth,2025-12-16,39,,active
+C10568,Red Learning,Education,North America,Starter,2025-08-18,9,,active
+C10569,Bright Logistics,Healthcare,Europe,Growth,2025-08-15,34,,active
+C10570,Blue Logistics,Software,LATAM,Starter,2026-05-24,9,,active
+C10571,Quantum Learning,Media,LATAM,Starter,2025-03-26,9,,active
+C10572,Apex Group,Retail,Europe,Growth,2026-09-19,8,,active
+C10573,Red Health,Healthcare,LATAM,Starter,2026-08-23,6,2026-09-30,churned
+C10574,Atlas Systems,Healthcare,North America,Enterprise,2026-02-11,44,,active
+C10575,Pine Studio,Manufacturing,North America,Starter,2025-01-08,4,2026-05-31,churned
+C10576,Red Works,Software,Europe,Starter,2026-01-25,3,2026-11-30,churned
+C10577,Nova Learning,Retail,Europe,Enterprise,2025-12-16,166,,active
+C10578,Quantum Systems,Media,APAC,Starter,2026-04-27,7,2026-10-31,churned
+C10579,Lumen Learning,Manufacturing,Europe,Growth,2025-04-27,29,,active
+C10580,Blue Systems,Education,North America,Enterprise,2026-10-13,90,,active
+C10581,Blue Group,Manufacturing,APAC,Enterprise,2026-08-08,69,,active
+C10582,Lumen Learning,Healthcare,North America,Growth,2025-02-06,9,,active
+C10583,Atlas Capital,Manufacturing,APAC,Starter,2025-06-19,8,,active
+C10584,Cedar Health,Manufacturing,North America,Starter,2025-01-02,6,2026-07-31,churned
+C10585,Atlas Works,Finance,North America,Starter,2026-06-18,4,,active
+C10586,Lumen Group,Education,North America,Starter,2026-08-09,4,,active
+C10587,Apex Health,Retail,North America,Starter,2026-11-19,6,,active
+C10588,Apex Group,Retail,Europe,Starter,2025-12-09,5,,active
+C10589,Bright Health,Education,North America,Starter,2026-01-16,4,,active
+C10590,Quantum Retail,Software,North America,Growth,2026-02-27,18,,active
+C10591,Blue Group,Media,Europe,Starter,2025-11-20,4,2026-03-31,churned
+C10592,Atlas Works,Manufacturing,APAC,Growth,2026-10-03,38,,active
+C10593,Pine Labs,Healthcare,North America,Starter,2025-12-11,9,,active
+C10594,Blue Logistics,Retail,Europe,Growth,2025-06-15,30,2026-07-31,churned
+C10595,Silver Studio,Software,North America,Growth,2025-10-26,32,2025-12-31,churned
+C10596,Bright Learning,Healthcare,North America,Starter,2025-01-15,2,,active
+C10597,North Capital,Retail,North America,Growth,2026-03-16,10,,active
+C10598,Silver Learning,Media,North America,Growth,2026-02-09,13,,active
+C10599,Lumen Logistics,Media,APAC,Enterprise,2025-08-10,201,,active
+C10600,Apex Systems,Retail,North America,Growth,2026-06-13,34,,active
+C10601,Bright Systems,Software,Europe,Growth,2026-04-18,37,,active
+C10602,Cedar Capital,Retail,APAC,Growth,2025-06-21,10,,active
+C10603,Red Group,Software,Europe,Growth,2025-02-19,30,,active
+C10604,Cedar Studio,Education,Europe,Starter,2025-03-07,2,,active
+C10605,North Retail,Software,North America,Starter,2025-04-25,7,2025-06-30,churned
+C10606,Nova Learning,Retail,North America,Starter,2025-06-19,4,,active
+C10607,Lumen Learning,Media,North America,Growth,2025-09-18,16,,active
+C10608,Quantum Logistics,Manufacturing,LATAM,Growth,2026-09-24,12,,active
+C10609,Bright Health,Healthcare,North America,Growth,2025-05-15,30,2026-04-30,churned
+C10610,Blue Capital,Software,North America,Starter,2026-08-23,7,,active
+C10611,Red Group,Education,APAC,Starter,2026-02-10,5,,active
+C10612,Blue Learning,Healthcare,Europe,Growth,2026-06-26,14,2026-11-30,churned
+C10613,Lumen Retail,Education,Europe,Growth,2025-08-12,37,,active
+C10614,Silver Capital,Manufacturing,North America,Starter,2025-01-18,4,,active
+C10615,Atlas Learning,Finance,North America,Starter,2026-05-08,7,,active
+C10616,Bright Health,Software,APAC,Starter,2025-05-17,4,2026-09-30,churned
+C10617,North Logistics,Manufacturing,North America,Starter,2025-03-17,4,2025-08-31,churned
+C10618,Pine Studio,Media,North America,Starter,2026-05-04,5,,active
+C10619,Silver Logistics,Finance,APAC,Starter,2026-02-24,9,2026-09-30,churned
+C10620,Atlas Systems,Healthcare,North America,Starter,2025-04-21,4,,active
+C10621,Nova Health,Finance,LATAM,Starter,2025-05-17,8,,active
+C10622,Silver Capital,Media,North America,Starter,2026-09-20,8,,active
+C10623,Nova Group,Healthcare,Europe,Starter,2025-05-06,3,,active
+C10624,Bright Works,Healthcare,Europe,Starter,2026-02-20,6,,active
+C10625,Cedar Logistics,Software,Europe,Growth,2025-03-01,14,,active
+C10626,Red Logistics,Software,APAC,Growth,2026-05-06,9,,active
+C10627,Nova Studio,Education,North America,Growth,2025-02-24,8,,active
+C10628,Bright Group,Media,Europe,Starter,2025-10-27,5,,active
+C10629,Nova Logistics,Retail,APAC,Starter,2025-01-08,8,,active
+C10630,Pine Labs,Retail,North America,Starter,2025-11-21,3,2026-04-30,churned
+C10631,Nova Works,Retail,Europe,Starter,2026-06-19,2,,active
+C10632,North Labs,Healthcare,Europe,Enterprise,2025-02-21,130,,active
+C10633,Nova Group,Media,Europe,Growth,2025-05-26,16,,active
+C10634,Blue Studio,Media,Europe,Growth,2026-04-09,14,,active
+C10635,Pine Group,Healthcare,Europe,Growth,2025-12-26,31,,active
+C10636,Red Health,Finance,APAC,Growth,2025-06-15,9,2025-09-30,churned
+C10637,North Logistics,Software,APAC,Growth,2026-01-15,17,,active
+C10638,North Group,Retail,Europe,Starter,2025-09-13,8,2026-10-31,churned
+C10639,Atlas Learning,Education,LATAM,Growth,2026-07-25,17,,active
+C10640,Lumen Retail,Software,Europe,Growth,2025-06-26,21,,active
+C10641,Atlas Works,Finance,North America,Starter,2026-04-11,2,,active
+C10642,Apex Capital,Finance,North America,Starter,2026-01-04,3,,active
+C10643,Bright Logistics,Software,North America,Starter,2026-03-26,2,,active
+C10644,Blue Works,Finance,North America,Starter,2025-07-04,6,,active
+C10645,Cedar Works,Healthcare,North America,Enterprise,2026-03-19,160,,active
+C10646,North Labs,Software,APAC,Growth,2026-02-11,21,,active
+C10647,North Health,Education,APAC,Starter,2025-07-03,3,2026-03-31,churned
+C10648,Quantum Works,Media,Europe,Starter,2025-01-27,3,2025-01-31,churned
+C10649,Bright Retail,Retail,Europe,Starter,2026-10-22,9,,active
+C10650,Silver Capital,Finance,Europe,Starter,2026-03-10,7,,active
+C10651,Quantum Group,Media,North America,Starter,2025-04-05,2,,active
+C10652,Red Works,Manufacturing,LATAM,Growth,2026-03-17,39,2026-07-31,churned
+C10653,Atlas Group,Manufacturing,North America,Starter,2025-05-27,4,,active
+C10654,Atlas Labs,Healthcare,North America,Growth,2025-09-08,23,,active
+C10655,Bright Group,Finance,Europe,Starter,2026-07-02,3,2026-09-30,churned
+C10656,Red Capital,Software,North America,Enterprise,2025-09-05,142,,active
+C10657,Pine Group,Media,APAC,Growth,2025-05-21,36,,active
+C10658,Lumen Health,Software,Europe,Starter,2025-06-26,3,,active
+C10659,Quantum Retail,Software,North America,Growth,2025-02-05,32,,active
+C10660,Cedar Labs,Software,North America,Starter,2025-04-01,8,,active
+C10661,Red Systems,Retail,North America,Starter,2025-05-15,2,,active
+C10662,Red Labs,Media,Europe,Starter,2025-03-15,3,2025-11-30,churned
+C10663,Apex Studio,Media,North America,Starter,2025-02-11,2,2026-01-31,churned
+C10664,Nova Group,Finance,North America,Starter,2025-09-06,6,,active
+C10665,Lumen Systems,Finance,Europe,Starter,2025-04-24,2,,active
+C10666,Cedar Systems,Healthcare,North America,Starter,2026-03-23,3,,active
+C10667,Nova Health,Retail,APAC,Enterprise,2026-09-08,195,,active
+C10668,Red Systems,Education,APAC,Starter,2025-05-06,9,,active
+C10669,Nova Capital,Finance,APAC,Starter,2025-11-20,7,,active
+C10670,Silver Studio,Finance,APAC,Starter,2025-10-12,7,,active
+C10671,Pine Systems,Manufacturing,APAC,Starter,2025-02-26,7,,active
+C10672,Nova Learning,Retail,North America,Starter,2025-03-24,5,2025-09-30,churned
+C10673,Bright Health,Education,Europe,Starter,2026-07-02,5,2026-10-31,churned
+C10674,Silver Logistics,Manufacturing,North America,Growth,2025-09-08,27,,active
+C10675,Apex Retail,Software,North America,Starter,2026-05-20,5,,active
+C10676,Pine Logistics,Healthcare,North America,Starter,2025-02-02,2,2026-08-31,churned
+C10677,Blue Retail,Software,North America,Growth,2025-12-03,27,,active
+C10678,Red Works,Software,North America,Growth,2026-07-07,14,,active
+C10679,Bright Logistics,Healthcare,North America,Starter,2026-07-22,2,2026-08-31,churned
+C10680,Red Logistics,Finance,Europe,Starter,2025-01-27,5,,active
+C10681,Silver Studio,Software,North America,Growth,2025-10-24,33,,active
+C10682,Apex Capital,Software,North America,Starter,2025-07-07,6,,active
+C10683,Silver Systems,Software,Europe,Growth,2026-04-04,32,,active
+C10684,North Studio,Media,North America,Starter,2025-02-05,7,,active
+C10685,Atlas Logistics,Education,APAC,Starter,2025-05-24,7,,active
+C10686,Atlas Capital,Healthcare,North America,Starter,2026-05-19,3,,active
+C10687,Apex Retail,Finance,Europe,Starter,2025-09-12,3,2026-05-31,churned
+C10688,Lumen Capital,Finance,North America,Growth,2025-09-15,24,,active
+C10689,Pine Capital,Software,Europe,Starter,2026-10-09,3,,active
+C10690,Lumen Systems,Retail,APAC,Growth,2025-06-20,37,,active
+C10691,Silver Systems,Media,North America,Growth,2025-01-27,39,,active
+C10692,Atlas Group,Retail,Europe,Enterprise,2025-07-18,223,,active
+C10693,North Health,Healthcare,Europe,Starter,2025-03-11,9,,active
+C10694,Lumen Works,Finance,North America,Starter,2025-02-08,7,,active
+C10695,Lumen Capital,Media,North America,Starter,2025-11-06,7,,active
+C10696,Red Capital,Media,APAC,Starter,2026-10-21,6,2026-10-31,churned
+C10697,North Studio,Education,North America,Enterprise,2025-11-09,204,,active
+C10698,Quantum Group,Education,APAC,Growth,2026-01-13,12,2026-03-31,churned
+C10699,Pine Logistics,Education,Europe,Starter,2025-06-25,5,,active
+C10700,Red Group,Finance,APAC,Starter,2025-11-26,7,2026-10-31,churned
+C10701,Lumen Group,Healthcare,North America,Growth,2026-04-27,36,,active
+C10702,Quantum Learning,Healthcare,Europe,Growth,2025-12-01,29,,active
+C10703,Apex Logistics,Education,Europe,Starter,2026-05-13,7,,active
+C10704,Bright Systems,Retail,APAC,Growth,2025-11-11,12,,active
+C10705,Lumen Retail,Retail,North America,Starter,2025-04-14,5,2025-05-31,churned
+C10706,Lumen Learning,Education,North America,Starter,2025-12-14,5,,active
+C10707,Cedar Capital,Retail,Europe,Starter,2025-10-17,7,,active
+C10708,Apex Retail,Finance,Europe,Enterprise,2025-03-17,83,,active
+C10709,Bright Logistics,Media,North America,Starter,2025-12-23,2,,active
+C10710,Bright Retail,Retail,Europe,Growth,2026-05-18,18,,active
+C10711,Blue Health,Retail,APAC,Starter,2025-03-01,5,2025-06-30,churned
+C10712,Cedar Learning,Media,APAC,Starter,2025-11-09,3,,active
+C10713,Nova Learning,Healthcare,North America,Growth,2026-03-22,35,,active
+C10714,Atlas Learning,Finance,Europe,Growth,2025-08-21,28,,active
+C10715,Blue Logistics,Manufacturing,North America,Enterprise,2025-05-27,140,,active
+C10716,Atlas Group,Media,Europe,Starter,2025-07-15,5,,active
+C10717,Apex Logistics,Healthcare,North America,Starter,2025-11-11,6,,active
+C10718,Blue Works,Finance,LATAM,Starter,2026-02-27,3,,active
+C10719,Blue Works,Healthcare,North America,Starter,2025-11-12,6,,active
+C10720,Atlas Retail,Media,LATAM,Growth,2025-02-05,11,,active
+C10721,Atlas Retail,Media,North America,Starter,2026-05-26,9,,active
+C10722,Bright Logistics,Software,North America,Starter,2026-09-11,9,2026-10-31,churned
+C10723,Bright Systems,Retail,North America,Starter,2025-02-11,3,2025-10-31,churned
+C10724,Quantum Retail,Education,North America,Growth,2025-05-21,13,,active
+C10725,Blue Studio,Retail,APAC,Starter,2025-03-11,7,,active
+C10726,Apex Health,Retail,APAC,Starter,2026-06-24,6,,active
+C10727,Nova Logistics,Media,LATAM,Growth,2026-08-24,22,,active
+C10728,Pine Studio,Media,Europe,Starter,2025-01-05,8,2025-12-31,churned
+C10729,Blue Systems,Retail,North America,Growth,2025-06-13,15,,active
+C10730,Bright Systems,Education,Europe,Starter,2025-04-03,9,2025-09-30,churned
+C10731,Lumen Studio,Healthcare,APAC,Starter,2025-09-18,2,2026-09-30,churned
+C10732,Pine Works,Retail,North America,Starter,2026-09-12,9,,active
+C10733,Red Capital,Media,APAC,Enterprise,2025-02-08,168,,active
+C10734,North Studio,Software,North America,Starter,2025-03-01,2,,active
+C10735,Pine Labs,Healthcare,APAC,Starter,2025-09-19,3,2026-09-30,churned
+C10736,Atlas Studio,Software,Europe,Starter,2025-10-02,9,,active
+C10737,Lumen Learning,Media,LATAM,Starter,2026-03-10,6,,active
+C10738,Pine Logistics,Finance,APAC,Starter,2025-08-15,6,,active
+C10739,Cedar Health,Manufacturing,North America,Enterprise,2025-03-22,130,,active
+C10740,Apex Health,Healthcare,Europe,Enterprise,2025-07-09,202,,active
+C10741,Atlas Group,Manufacturing,North America,Starter,2026-11-14,5,,active
+C10742,Bright Health,Education,Europe,Enterprise,2026-04-21,71,,active
+C10743,Lumen Labs,Retail,North America,Starter,2025-02-25,9,,active
+C10744,Apex Systems,Software,North America,Growth,2026-05-23,14,,active
+C10745,Apex Studio,Retail,Europe,Starter,2025-06-15,2,2026-09-30,churned
+C10746,North Works,Media,North America,Starter,2026-04-05,8,,active
+C10747,Silver Works,Manufacturing,Europe,Starter,2025-01-24,6,,active
+C10748,North Capital,Media,APAC,Starter,2026-07-22,7,,active
+C10749,Pine Retail,Manufacturing,North America,Enterprise,2025-03-12,127,,active
+C10750,Pine Health,Education,LATAM,Starter,2025-09-20,7,,active
+C10751,Lumen Systems,Retail,Europe,Starter,2026-01-19,3,2026-10-31,churned
+C10752,Red Works,Healthcare,North America,Starter,2025-10-04,7,,active
+C10753,Apex Capital,Retail,LATAM,Growth,2025-03-08,20,,active
+C10754,Lumen Capital,Media,Europe,Starter,2025-03-24,9,,active
+C10755,Pine Works,Retail,Europe,Starter,2025-05-16,8,2026-07-31,churned
+C10756,Lumen Capital,Manufacturing,North America,Starter,2025-01-02,6,,active
+C10757,North Logistics,Software,APAC,Enterprise,2025-04-18,81,,active
+C10758,Bright Labs,Healthcare,North America,Starter,2025-03-11,6,2025-05-31,churned
+C10759,Lumen Capital,Healthcare,North America,Starter,2025-09-06,7,2025-10-31,churned
+C10760,Blue Studio,Manufacturing,North America,Growth,2025-07-05,38,,active
+C10761,Silver Studio,Finance,North America,Starter,2025-12-15,4,,active
+C10762,Lumen Group,Manufacturing,APAC,Growth,2025-05-09,26,,active
+C10763,Bright Group,Education,Europe,Enterprise,2025-01-25,149,2025-03-31,churned
+C10764,Red Health,Software,Europe,Growth,2025-06-09,29,2026-05-31,churned
+C10765,Quantum Labs,Software,APAC,Starter,2026-04-06,6,,active
+C10766,Red Works,Healthcare,Europe,Enterprise,2025-05-02,64,,active
+C10767,Atlas Logistics,Retail,North America,Starter,2025-08-14,2,,active
+C10768,North Logistics,Retail,Europe,Starter,2026-04-07,7,,active
+C10769,Apex Learning,Software,Europe,Growth,2025-08-23,33,,active
+C10770,North Labs,Media,North America,Enterprise,2026-08-19,248,,active
+C10771,Pine Capital,Retail,North America,Growth,2026-09-12,20,,active
+C10772,Blue Labs,Education,North America,Starter,2025-06-27,3,,active
+C10773,Bright Learning,Retail,APAC,Starter,2026-03-01,3,2026-07-31,churned
+C10774,Silver Retail,Software,North America,Starter,2025-05-05,2,2025-10-31,churned
+C10775,Blue Studio,Media,LATAM,Starter,2025-03-15,3,,active
+C10776,Bright Group,Finance,North America,Growth,2025-08-05,22,,active
+C10777,Pine Capital,Healthcare,North America,Starter,2025-12-13,9,,active
+C10778,Atlas Logistics,Retail,North America,Growth,2026-09-02,15,,active
+C10779,Apex Health,Software,Europe,Growth,2025-03-26,38,,active
+C10780,Bright Studio,Software,North America,Growth,2026-03-22,18,,active
+C10781,Bright Works,Education,APAC,Growth,2025-09-18,23,,active
+C10782,Cedar Group,Software,APAC,Starter,2025-03-27,8,2025-09-30,churned
+C10783,Nova Health,Media,North America,Growth,2026-10-21,16,,active
+C10784,Nova Capital,Healthcare,APAC,Starter,2026-02-09,8,,active
+C10785,Apex Group,Manufacturing,North America,Starter,2025-03-10,7,,active
+C10786,Bright Retail,Healthcare,Europe,Growth,2026-08-17,15,,active
+C10787,Blue Health,Education,North America,Starter,2025-02-25,2,2026-05-31,churned
+C10788,Lumen Logistics,Education,APAC,Enterprise,2025-02-09,44,,active
+C10789,Atlas Retail,Healthcare,North America,Enterprise,2025-06-23,220,,active
+C10790,Atlas Labs,Retail,APAC,Growth,2026-09-26,12,,active
+C10791,Cedar Labs,Healthcare,North America,Starter,2025-01-03,2,,active
+C10792,Silver Retail,Healthcare,APAC,Starter,2026-09-09,8,2026-09-30,churned
+C10793,North Works,Healthcare,North America,Starter,2025-12-18,2,,active
+C10794,Lumen Labs,Retail,Europe,Starter,2025-02-11,6,,active
+C10795,Apex Group,Manufacturing,Europe,Starter,2025-11-25,4,,active
+C10796,Blue Works,Healthcare,North America,Growth,2025-09-14,28,,active
+C10797,Lumen Capital,Manufacturing,Europe,Enterprise,2025-11-18,135,,active
+C10798,Bright Group,Education,APAC,Starter,2026-03-08,6,,active
+C10799,North Logistics,Finance,North America,Growth,2026-02-27,8,,active
+C10800,Cedar Capital,Manufacturing,Europe,Starter,2026-11-14,5,,active
+C10801,Silver Capital,Media,North America,Growth,2025-03-08,17,2025-11-30,churned
+C10802,Nova Studio,Retail,North America,Enterprise,2026-05-24,206,,active
+C10803,Quantum Capital,Education,Europe,Growth,2025-08-16,39,,active
+C10804,Bright Labs,Retail,Europe,Enterprise,2026-04-12,114,,active
+C10805,Red Capital,Education,Europe,Growth,2026-08-15,32,,active
+C10806,Pine Group,Finance,APAC,Growth,2026-11-08,14,,active
+C10807,Atlas Group,Retail,APAC,Starter,2025-05-08,2,,active
+C10808,Quantum Studio,Healthcare,North America,Starter,2025-09-07,7,,active
+C10809,Pine Works,Retail,Europe,Starter,2026-09-22,9,,active
+C10810,Blue Studio,Education,Europe,Growth,2026-09-10,36,,active
+C10811,Bright Logistics,Retail,APAC,Starter,2025-07-12,5,2026-06-30,churned
+C10812,Apex Group,Media,APAC,Growth,2026-09-20,36,,active
+C10813,Atlas Learning,Media,Europe,Starter,2025-08-18,9,,active
+C10814,Pine Health,Retail,North America,Growth,2025-07-06,11,,active
+C10815,Bright Systems,Manufacturing,APAC,Enterprise,2026-04-22,107,,active
+C10816,Blue Group,Finance,North America,Growth,2025-09-27,10,,active
+C10817,Lumen Labs,Media,Europe,Starter,2025-09-20,4,,active
+C10818,Silver Systems,Finance,APAC,Growth,2025-07-21,17,,active
+C10819,Lumen Learning,Manufacturing,North America,Starter,2025-08-03,7,2026-11-30,churned
+C10820,Cedar Systems,Media,LATAM,Growth,2025-03-11,36,,active
+C10821,Pine Logistics,Manufacturing,North America,Starter,2025-02-02,5,2025-07-31,churned
+C10822,Nova Capital,Healthcare,North America,Starter,2026-04-04,2,2026-10-31,churned
+C10823,Red Capital,Finance,Europe,Enterprise,2025-11-23,98,,active
+C10824,Cedar Logistics,Healthcare,APAC,Growth,2026-02-05,26,2026-07-31,churned
+C10825,Nova Logistics,Manufacturing,Europe,Enterprise,2026-05-18,150,,active
+C10826,Blue Retail,Software,APAC,Starter,2025-04-08,6,,active
+C10827,Atlas Retail,Retail,Europe,Growth,2025-04-04,28,,active
+C10828,Atlas Learning,Retail,APAC,Enterprise,2025-05-21,247,,active
+C10829,Pine Learning,Education,North America,Growth,2025-06-04,17,,active
+C10830,Silver Works,Finance,North America,Starter,2026-04-25,7,2026-08-31,churned
+C10831,Apex Group,Software,North America,Starter,2025-07-14,8,2025-07-31,churned
+C10832,North Labs,Healthcare,APAC,Starter,2025-06-27,9,,active
+C10833,Pine Health,Media,Europe,Starter,2026-01-05,7,2026-08-31,churned
+C10834,Atlas Capital,Healthcare,Europe,Starter,2025-04-23,2,,active
+C10835,Quantum Capital,Media,North America,Starter,2025-02-26,8,,active
+C10836,Cedar Learning,Healthcare,APAC,Growth,2026-02-24,36,,active
+C10837,Apex Group,Retail,LATAM,Growth,2026-04-07,29,2026-05-31,churned
+C10838,Quantum Health,Software,North America,Starter,2025-06-13,9,,active
+C10839,Atlas Studio,Manufacturing,North America,Starter,2026-01-26,3,,active
+C10840,Bright Labs,Finance,APAC,Enterprise,2025-01-02,207,,active
+C10841,Cedar Group,Manufacturing,APAC,Enterprise,2025-08-20,188,,active
+C10842,Blue Studio,Education,APAC,Enterprise,2025-11-14,119,,active
+C10843,North Studio,Software,North America,Starter,2025-05-16,3,,active
+C10844,Blue Group,Education,Europe,Growth,2025-07-15,19,,active
+C10845,Red Logistics,Finance,North America,Growth,2025-12-19,12,,active
+C10846,Lumen Logistics,Retail,Europe,Starter,2025-12-22,7,,active
+C10847,Cedar Health,Healthcare,Europe,Starter,2025-03-19,6,,active
+C10848,Atlas Works,Healthcare,North America,Enterprise,2026-02-02,120,,active
+C10849,Lumen Learning,Education,Europe,Starter,2025-02-08,3,,active
+C10850,Blue Group,Education,North America,Starter,2026-10-16,5,,active
+C10851,Apex Capital,Media,North America,Starter,2025-04-14,3,2025-07-31,churned
+C10852,Silver Works,Software,North America,Growth,2025-05-15,28,,active
+C10853,Red Studio,Manufacturing,APAC,Starter,2025-04-02,6,,active
+C10854,North Capital,Retail,North America,Growth,2026-11-15,28,,active
+C10855,Apex Labs,Retail,LATAM,Starter,2025-05-02,9,,active
+C10856,Pine Labs,Healthcare,APAC,Starter,2025-12-03,3,2026-09-30,churned
+C10857,Atlas Systems,Finance,LATAM,Starter,2026-11-26,2,,active
+C10858,Lumen Learning,Software,APAC,Starter,2026-10-22,2,,active
+C10859,Quantum Studio,Finance,North America,Enterprise,2025-01-23,133,,active
+C10860,North Works,Manufacturing,North America,Starter,2025-10-06,3,,active
+C10861,Bright Learning,Software,North America,Growth,2025-12-21,10,,active
+C10862,Pine Works,Media,North America,Enterprise,2026-02-01,203,,active
+C10863,North Capital,Software,North America,Starter,2025-06-03,6,,active
+C10864,Quantum Health,Manufacturing,LATAM,Starter,2025-06-17,5,,active
+C10865,Nova Learning,Healthcare,LATAM,Starter,2025-01-17,6,2026-07-31,churned
+C10866,Silver Health,Healthcare,APAC,Starter,2025-01-02,9,,active
+C10867,Red Labs,Retail,North America,Growth,2025-11-20,23,,active
+C10868,North Works,Finance,APAC,Starter,2025-02-24,6,2026-06-30,churned
+C10869,Cedar Logistics,Retail,APAC,Growth,2025-04-12,9,,active
+C10870,Cedar Works,Retail,North America,Starter,2025-06-16,9,,active
+C10871,Blue Logistics,Education,North America,Starter,2025-02-11,7,,active
+C10872,Cedar Labs,Manufacturing,North America,Starter,2025-01-25,7,,active
+C10873,Apex Capital,Media,Europe,Growth,2026-09-20,24,,active
+C10874,Pine Systems,Finance,APAC,Growth,2025-08-19,8,,active
+C10875,Bright Health,Finance,North America,Growth,2025-04-01,26,2025-04-30,churned
+C10876,Quantum Retail,Education,Europe,Starter,2026-03-19,3,,active
+C10877,Atlas Studio,Education,North America,Starter,2025-01-13,7,2026-10-31,churned
+C10878,Bright Studio,Media,APAC,Enterprise,2025-05-20,65,,active
+C10879,Cedar Group,Manufacturing,North America,Growth,2026-10-07,36,,active
+C10880,Silver Capital,Media,Europe,Growth,2026-08-04,32,,active
+C10881,Lumen Capital,Education,North America,Starter,2026-01-12,5,,active
+C10882,Red Labs,Media,Europe,Starter,2025-02-13,3,,active
+C10883,Red Capital,Education,APAC,Enterprise,2025-06-15,231,,active
+C10884,Cedar Learning,Finance,APAC,Starter,2025-01-02,8,,active
+C10885,Atlas Retail,Software,APAC,Starter,2025-04-12,3,,active
+C10886,North Systems,Healthcare,North America,Growth,2025-01-18,15,,active
+C10887,Nova Group,Media,North America,Starter,2025-03-24,5,,active
+C10888,Apex Studio,Education,North America,Growth,2026-01-04,31,,active
+C10889,Lumen Labs,Retail,North America,Growth,2025-02-24,13,2026-02-28,churned
+C10890,Red Systems,Software,North America,Starter,2025-03-09,9,,active
+C10891,Pine Systems,Retail,APAC,Starter,2026-08-21,4,2026-08-31,churned
+C10892,Bright Group,Retail,North America,Starter,2025-06-03,6,2025-09-30,churned
+C10893,Cedar Logistics,Finance,North America,Starter,2025-06-22,9,2025-11-30,churned
+C10894,Nova Systems,Retail,APAC,Starter,2025-02-27,2,,active
+C10895,Cedar Group,Education,APAC,Starter,2026-05-14,9,2026-09-30,churned
+C10896,Bright Logistics,Manufacturing,LATAM,Starter,2026-02-17,4,2026-07-31,churned
+C10897,Nova Labs,Manufacturing,Europe,Starter,2025-11-08,5,,active
+C10898,Cedar Group,Manufacturing,North America,Starter,2025-12-05,2,2026-08-31,churned
+C10899,Lumen Group,Healthcare,APAC,Growth,2025-02-23,16,2025-11-30,churned
+C10900,Blue Studio,Media,North America,Starter,2025-05-25,8,2026-09-30,churned
+C10901,Pine Retail,Media,APAC,Starter,2025-12-04,4,2026-07-31,churned
+C10902,Atlas Systems,Software,North America,Growth,2026-10-21,38,,active
+C10903,Red Retail,Education,North America,Growth,2026-05-17,36,,active
+C10904,Cedar Learning,Healthcare,Europe,Growth,2026-01-21,25,,active
+C10905,Silver Logistics,Manufacturing,APAC,Growth,2025-10-18,22,,active
+C10906,Red Learning,Education,Europe,Starter,2025-01-26,3,2025-01-31,churned
+C10907,Atlas Logistics,Finance,Europe,Growth,2026-08-03,14,,active
+C10908,Blue Logistics,Healthcare,Europe,Growth,2025-02-01,37,,active
+C10909,Quantum Learning,Software,North America,Starter,2025-03-06,8,,active
+C10910,Blue Capital,Healthcare,North America,Growth,2026-02-03,8,,active
+C10911,Silver Logistics,Software,North America,Growth,2026-05-19,24,,active
+C10912,Silver Works,Media,Europe,Growth,2026-05-15,39,,active
+C10913,Quantum Health,Education,North America,Starter,2025-09-24,5,,active
+C10914,Lumen Works,Finance,North America,Growth,2025-03-25,27,,active
+C10915,North Systems,Healthcare,Europe,Growth,2025-01-11,36,,active
+C10916,Pine Labs,Education,Europe,Growth,2026-06-23,11,,active
+C10917,Apex Learning,Finance,North America,Starter,2026-11-15,7,,active
+C10918,Atlas Capital,Media,LATAM,Starter,2025-05-23,6,,active
+C10919,Apex Group,Healthcare,LATAM,Enterprise,2026-07-20,42,,active
+C10920,Blue Works,Finance,North America,Starter,2025-08-13,7,2026-06-30,churned
+C10921,Blue Capital,Retail,Europe,Growth,2025-06-16,38,2026-08-31,churned
+C10922,Bright Systems,Education,North America,Starter,2025-10-07,7,,active
+C10923,Apex Group,Finance,North America,Growth,2025-01-13,22,,active
+C10924,Silver Labs,Retail,North America,Growth,2025-09-02,18,2026-10-31,churned
+C10925,Quantum Logistics,Retail,North America,Growth,2025-04-18,13,,active
+C10926,North Works,Manufacturing,North America,Enterprise,2026-03-03,179,2026-07-31,churned
+C10927,North Group,Media,North America,Starter,2025-10-20,9,2026-06-30,churned
+C10928,Lumen Systems,Retail,Europe,Starter,2026-07-25,3,,active
+C10929,Cedar Health,Retail,North America,Starter,2026-08-22,5,,active
+C10930,Blue Capital,Education,APAC,Starter,2025-06-11,8,2026-09-30,churned
+C10931,Nova Group,Media,APAC,Starter,2025-05-16,7,,active
+C10932,Quantum Group,Education,North America,Enterprise,2026-09-18,156,,active
+C10933,Red Logistics,Media,APAC,Starter,2025-10-18,8,,active
+C10934,Blue Labs,Manufacturing,LATAM,Growth,2025-02-12,39,,active
+C10935,Cedar Capital,Healthcare,North America,Growth,2025-01-06,14,,active
+C10936,Quantum Labs,Retail,Europe,Starter,2026-11-05,2,,active
+C10937,Quantum Capital,Manufacturing,Europe,Starter,2025-11-05,9,,active
+C10938,Pine Group,Education,North America,Starter,2025-01-01,3,,active
+C10939,Blue Works,Education,North America,Starter,2025-10-22,6,,active
+C10940,Apex Retail,Software,North America,Starter,2025-10-12,8,2026-08-31,churned
+C10941,Cedar Systems,Finance,Europe,Growth,2025-08-07,9,,active
+C10942,Cedar Studio,Manufacturing,North America,Growth,2026-10-23,29,,active
+C10943,Red Logistics,Manufacturing,Europe,Starter,2026-10-12,6,2026-11-30,churned
+C10944,Nova Health,Finance,LATAM,Starter,2025-03-21,6,,active
+C10945,Lumen Studio,Manufacturing,North America,Growth,2025-03-24,8,,active
+C10946,North Studio,Manufacturing,North America,Starter,2025-08-09,7,,active
+C10947,Atlas Studio,Retail,LATAM,Starter,2026-06-04,9,,active
+C10948,Nova Studio,Manufacturing,Europe,Growth,2025-12-04,34,2025-12-31,churned
+C10949,Cedar Learning,Media,Europe,Growth,2026-03-19,29,,active
+C10950,Pine Group,Finance,North America,Enterprise,2025-11-17,65,,active
+C10951,Lumen Retail,Software,Europe,Starter,2025-04-07,5,2026-04-30,churned
+C10952,Atlas Learning,Media,North America,Growth,2026-05-18,18,,active
+C10953,Pine Systems,Software,Europe,Starter,2025-01-17,8,,active
+C10954,Atlas Works,Software,Europe,Starter,2026-02-24,7,2026-08-31,churned
+C10955,Pine Capital,Finance,North America,Starter,2025-04-23,8,,active
+C10956,Cedar Labs,Healthcare,APAC,Starter,2025-09-09,4,,active
+C10957,Pine Group,Healthcare,APAC,Starter,2026-11-23,7,,active
+C10958,Nova Works,Media,LATAM,Starter,2025-11-17,4,,active
+C10959,Blue Retail,Healthcare,North America,Growth,2025-01-21,15,,active
+C10960,Quantum Retail,Software,North America,Growth,2025-08-25,20,,active
+C10961,Bright Health,Finance,North America,Starter,2026-01-14,2,2026-11-30,churned
+C10962,Nova Logistics,Retail,North America,Starter,2025-01-04,9,2025-10-31,churned
+C10963,Atlas Retail,Finance,North America,Growth,2025-05-15,35,,active
+C10964,Pine Studio,Manufacturing,North America,Starter,2025-01-25,4,2025-07-31,churned
+C10965,North Learning,Media,North America,Starter,2025-11-05,9,,active
+C10966,Nova Retail,Education,North America,Enterprise,2025-07-07,103,,active
+C10967,Cedar Logistics,Media,APAC,Starter,2025-10-04,4,2026-04-30,churned
+C10968,Silver Health,Retail,Europe,Starter,2025-06-23,3,2025-10-31,churned
+C10969,Nova Health,Healthcare,APAC,Growth,2026-01-21,20,,active
+C10970,Lumen Labs,Manufacturing,North America,Starter,2025-03-11,5,,active
+C10971,Quantum Logistics,Healthcare,North America,Starter,2026-08-02,5,,active
+C10972,Silver Labs,Education,LATAM,Growth,2026-10-26,37,,active
+C10973,Atlas Logistics,Education,North America,Growth,2025-10-26,16,,active
+C10974,Red Systems,Healthcare,North America,Enterprise,2025-09-08,160,,active
+C10975,Pine Studio,Retail,Europe,Starter,2026-07-06,9,,active
+C10976,Bright Learning,Software,North America,Starter,2025-06-24,4,2026-09-30,churned
+C10977,Cedar Retail,Healthcare,North America,Starter,2026-05-20,6,,active
+C10978,Quantum Studio,Healthcare,Europe,Starter,2025-05-11,9,2025-12-31,churned
+C10979,Nova Logistics,Manufacturing,Europe,Starter,2026-03-13,7,,active
+C10980,Red Logistics,Manufacturing,North America,Starter,2025-06-18,7,2026-03-31,churned
+C10981,Silver Health,Software,Europe,Starter,2025-12-17,6,,active
+C10982,Cedar Learning,Finance,Europe,Starter,2026-09-05,3,,active
+C10983,Nova Systems,Manufacturing,APAC,Starter,2025-01-21,2,2025-01-31,churned
+C10984,Apex Labs,Media,North America,Growth,2026-05-07,18,,active
+C10985,Quantum Group,Manufacturing,North America,Growth,2025-11-08,10,2026-07-31,churned
+C10986,Nova Learning,Healthcare,Europe,Starter,2025-07-23,6,,active
+C10987,Lumen Capital,Healthcare,North America,Growth,2025-07-23,12,,active
+C10988,Apex Systems,Healthcare,APAC,Starter,2025-02-20,6,,active
+C10989,Atlas Works,Retail,LATAM,Starter,2025-05-21,5,,active
+C10990,Bright Labs,Software,North America,Starter,2025-12-06,9,2026-08-31,churned
+C10991,Quantum Health,Finance,APAC,Growth,2025-02-16,28,,active
+C10992,Blue Capital,Retail,North America,Enterprise,2026-02-03,240,,active
+C10993,Red Health,Healthcare,LATAM,Growth,2026-10-16,39,,active
+C10994,Red Retail,Healthcare,North America,Starter,2026-11-21,3,,active
+C10995,North Systems,Manufacturing,North America,Growth,2026-08-11,36,,active
+C10996,Atlas Labs,Manufacturing,North America,Starter,2026-05-17,6,,active
+C10997,Apex Labs,Education,Europe,Growth,2025-04-27,31,,active
+C10998,Bright Capital,Manufacturing,North America,Growth,2026-10-08,20,,active
+C10999,Nova Labs,Healthcare,LATAM,Growth,2025-04-11,20,,active
+C11000,Red Systems,Healthcare,Europe,Starter,2026-07-13,2,2026-09-30,churned
+C11001,Bright Capital,Manufacturing,Europe,Starter,2026-07-07,4,,active
+C11002,Pine Studio,Education,Europe,Starter,2025-12-14,4,,active
+C11003,Cedar Works,Education,Europe,Growth,2025-10-16,30,,active
+C11004,Nova Health,Retail,APAC,Growth,2025-04-12,21,,active
+C11005,Cedar Health,Software,APAC,Growth,2025-10-25,19,,active
+C11006,Blue Studio,Retail,Europe,Starter,2025-06-24,2,,active
+C11007,Silver Learning,Healthcare,North America,Growth,2025-03-26,32,,active
+C11008,Pine Logistics,Retail,North America,Starter,2025-03-16,5,,active
+C11009,Lumen Capital,Finance,North America,Enterprise,2026-05-16,192,,active
+C11010,Nova Studio,Retail,North America,Enterprise,2026-09-03,100,,active
+C11011,North Logistics,Media,North America,Starter,2025-03-11,2,,active
+C11012,Lumen Logistics,Media,LATAM,Growth,2025-01-10,13,,active
+C11013,Quantum Studio,Healthcare,North America,Growth,2025-05-21,33,,active
+C11014,Blue Studio,Manufacturing,Europe,Starter,2025-03-22,7,,active
+C11015,Red Learning,Finance,North America,Starter,2025-04-16,2,2026-04-30,churned
+C11016,Silver Works,Manufacturing,Europe,Starter,2025-12-01,3,,active
+C11017,Apex Labs,Media,Europe,Growth,2025-08-23,18,,active
+C11018,Red Health,Manufacturing,North America,Starter,2025-08-14,6,,active
+C11019,Silver Works,Healthcare,LATAM,Starter,2025-04-23,9,,active
+C11020,Bright Labs,Finance,North America,Growth,2026-01-09,31,,active
+C11021,Silver Learning,Manufacturing,North America,Starter,2025-06-19,7,,active
+C11022,Bright Learning,Healthcare,APAC,Growth,2025-08-21,18,,active
+C11023,Pine Health,Software,North America,Starter,2025-09-27,8,,active
+C11024,Nova Studio,Healthcare,APAC,Starter,2026-08-25,9,2026-09-30,churned
+C11025,Quantum Learning,Healthcare,North America,Starter,2025-05-18,9,2026-03-31,churned
+C11026,Bright Health,Software,North America,Starter,2026-03-03,8,2026-07-31,churned
+C11027,Quantum Systems,Retail,APAC,Growth,2025-06-27,16,2026-09-30,churned
+C11028,Atlas Systems,Healthcare,APAC,Growth,2026-08-08,9,,active
+C11029,Lumen Labs,Media,APAC,Starter,2025-08-18,8,,active
+C11030,Apex Labs,Healthcare,North America,Starter,2025-10-11,5,,active
+C11031,Cedar Logistics,Finance,Europe,Starter,2026-07-06,4,,active
+C11032,Bright Studio,Healthcare,Europe,Enterprise,2026-02-25,198,,active
+C11033,Red Health,Retail,Europe,Enterprise,2025-02-17,53,,active
+C11034,Apex Learning,Retail,North America,Starter,2025-03-10,2,,active
+C11035,Apex Retail,Software,APAC,Starter,2026-11-21,2,,active
+C11036,Lumen Works,Software,APAC,Starter,2025-01-27,3,2026-07-31,churned
+C11037,Blue Learning,Healthcare,North America,Starter,2025-06-12,3,,active
+C11038,North Studio,Finance,North America,Starter,2026-10-10,7,,active
+C11039,Cedar Group,Software,North America,Starter,2025-01-05,7,2026-06-30,churned
+C11040,Atlas Capital,Media,LATAM,Starter,2025-03-10,7,,active
+C11041,Nova Learning,Finance,Europe,Growth,2025-04-10,28,,active
+C11042,Nova Works,Media,Europe,Growth,2025-02-25,24,2025-07-31,churned
+C11043,Cedar Works,Manufacturing,LATAM,Growth,2025-09-22,35,,active
+C11044,Red Retail,Healthcare,Europe,Growth,2025-12-12,31,,active
+C11045,Atlas Group,Healthcare,LATAM,Starter,2025-06-06,4,,active
+C11046,Cedar Learning,Retail,North America,Starter,2025-02-19,3,,active
+C11047,Nova Group,Retail,North America,Starter,2026-05-01,8,,active
+C11048,Silver Logistics,Finance,North America,Starter,2026-05-17,5,,active
+C11049,Cedar Retail,Healthcare,APAC,Starter,2025-11-24,4,,active
+C11050,Atlas Capital,Finance,Europe,Starter,2025-03-12,4,2026-02-28,churned
+C11051,Blue Health,Retail,APAC,Starter,2025-11-27,4,2026-10-31,churned
+C11052,Silver Capital,Education,Europe,Starter,2026-01-20,2,,active
+C11053,Atlas Logistics,Manufacturing,APAC,Growth,2025-08-24,28,,active
+C11054,Atlas Retail,Finance,North America,Enterprise,2026-07-11,129,,active
+C11055,Nova Labs,Software,Europe,Growth,2025-07-22,20,,active
+C11056,Lumen Studio,Retail,APAC,Starter,2025-10-12,3,2026-05-31,churned
+C11057,Lumen Labs,Manufacturing,North America,Starter,2025-02-20,9,,active
+C11058,Red Retail,Healthcare,Europe,Enterprise,2025-11-11,194,,active
+C11059,Atlas Systems,Healthcare,APAC,Growth,2026-04-15,18,,active
+C11060,Apex Logistics,Media,LATAM,Growth,2026-03-01,13,,active
+C11061,Cedar Capital,Manufacturing,North America,Growth,2025-05-18,15,,active
+C11062,Blue Capital,Finance,North America,Enterprise,2026-11-25,133,2026-11-30,churned
+C11063,Bright Studio,Manufacturing,APAC,Growth,2026-03-21,36,,active
+C11064,North Group,Retail,Europe,Starter,2025-08-08,8,2025-09-30,churned
+C11065,Atlas Health,Software,LATAM,Starter,2025-08-09,8,,active
+C11066,Red Systems,Finance,APAC,Enterprise,2026-04-27,139,,active
+C11067,Quantum Capital,Manufacturing,North America,Starter,2025-03-06,3,2025-09-30,churned
+C11068,North Health,Retail,APAC,Starter,2026-01-19,3,2026-11-30,churned
+C11069,Silver Capital,Media,Europe,Starter,2026-03-19,4,,active
+C11070,Silver Capital,Healthcare,APAC,Starter,2025-10-18,2,,active
+C11071,Lumen Labs,Finance,APAC,Starter,2026-07-17,6,,active
+C11072,Atlas Group,Retail,Europe,Growth,2025-09-27,8,,active
+C11073,Lumen Group,Education,LATAM,Growth,2025-09-27,10,,active
+C11074,Silver Works,Retail,Europe,Growth,2025-05-11,29,,active
+C11075,Atlas Learning,Healthcare,North America,Growth,2026-09-12,19,,active
+C11076,Atlas Health,Software,Europe,Starter,2025-06-07,9,,active
+C11077,Red Works,Retail,Europe,Growth,2026-02-12,32,,active
+C11078,Red Logistics,Software,APAC,Starter,2025-08-25,4,2025-09-30,churned
+C11079,Silver Learning,Manufacturing,Europe,Starter,2026-09-04,8,,active
+C11080,Pine Group,Manufacturing,APAC,Starter,2026-10-04,7,,active
+C11081,Pine Health,Manufacturing,APAC,Growth,2025-01-01,12,2025-06-30,churned
+C11082,Quantum Systems,Healthcare,Europe,Growth,2026-11-09,26,,active
+C11083,Cedar Group,Retail,LATAM,Growth,2025-12-04,17,,active
+C11084,Atlas Retail,Retail,APAC,Growth,2025-02-19,9,,active
+C11085,Lumen Labs,Software,APAC,Starter,2025-10-16,4,,active
+C11086,Bright Studio,Software,North America,Growth,2025-01-25,15,,active
+C11087,Nova Group,Healthcare,North America,Growth,2025-11-27,29,,active
+C11088,Atlas Retail,Software,Europe,Starter,2025-04-08,5,2025-06-30,churned
+C11089,Lumen Works,Education,North America,Growth,2025-07-04,12,,active
+C11090,Bright Group,Education,APAC,Starter,2025-06-26,5,,active
+C11091,North Health,Healthcare,Europe,Starter,2025-12-05,9,,active
+C11092,Red Capital,Software,APAC,Growth,2026-06-03,31,2026-08-31,churned
+C11093,North Health,Media,North America,Starter,2026-09-19,2,,active
+C11094,Apex Studio,Retail,Europe,Starter,2025-06-21,3,,active
+C11095,Cedar Retail,Manufacturing,LATAM,Starter,2025-11-09,6,,active
+C11096,Lumen Studio,Media,APAC,Starter,2025-01-15,6,,active
+C11097,Atlas Health,Media,North America,Growth,2025-07-02,30,2026-02-28,churned
+C11098,Red Retail,Education,Europe,Growth,2026-10-09,18,,active
+C11099,Silver Labs,Education,Europe,Starter,2025-02-24,9,2026-10-31,churned
+C11100,Nova Systems,Manufacturing,North America,Starter,2026-07-22,4,,active
+C11101,Nova Group,Manufacturing,Europe,Starter,2026-01-05,6,,active
+C11102,Blue Retail,Education,LATAM,Growth,2025-06-26,24,2025-12-31,churned
+C11103,North Learning,Media,APAC,Starter,2026-04-12,8,,active
+C11104,North Systems,Retail,North America,Starter,2025-06-09,4,,active
+C11105,Cedar Labs,Software,APAC,Starter,2026-08-21,6,,active
+C11106,Atlas Capital,Finance,LATAM,Enterprise,2025-02-09,215,,active
+C11107,Red Studio,Education,North America,Starter,2025-02-22,3,,active
+C11108,Red Logistics,Manufacturing,APAC,Enterprise,2026-04-01,143,,active
+C11109,North Health,Retail,APAC,Starter,2025-09-26,5,,active
+C11110,Atlas Studio,Software,APAC,Starter,2025-03-21,3,,active
+C11111,Atlas Studio,Manufacturing,North America,Growth,2025-10-16,27,,active
+C11112,North Labs,Media,LATAM,Enterprise,2025-06-27,44,,active
+C11113,Cedar Works,Retail,LATAM,Starter,2025-11-04,6,,active
+C11114,Pine Studio,Retail,North America,Growth,2026-03-02,37,,active
+C11115,Lumen Works,Manufacturing,Europe,Growth,2026-07-03,33,2026-07-31,churned
+C11116,Lumen Retail,Education,North America,Enterprise,2025-01-15,177,,active
+C11117,Lumen Retail,Healthcare,Europe,Enterprise,2025-12-18,153,,active
+C11118,Red Capital,Education,APAC,Starter,2026-11-11,9,,active
+C11119,Quantum Learning,Education,APAC,Enterprise,2025-09-15,120,,active
+C11120,Nova Logistics,Software,APAC,Starter,2026-04-24,3,2026-08-31,churned
+C11121,Pine Works,Education,North America,Starter,2025-02-07,6,2026-06-30,churned
+C11122,Silver Health,Education,North America,Starter,2026-07-05,6,,active
+C11123,Nova Labs,Media,APAC,Starter,2025-11-05,6,2026-09-30,churned
+C11124,Lumen Logistics,Retail,North America,Starter,2026-08-23,7,2026-09-30,churned
+C11125,Bright Labs,Media,North America,Growth,2026-05-10,8,,active
+C11126,Pine Health,Education,North America,Starter,2026-07-26,4,,active
+C11127,Nova Logistics,Finance,APAC,Starter,2025-01-08,4,2026-09-30,churned
+C11128,Atlas Learning,Software,Europe,Starter,2026-03-17,7,,active
+C11129,Bright Works,Education,APAC,Starter,2025-04-10,6,,active
+C11130,Quantum Learning,Media,Europe,Growth,2025-05-12,37,,active
+C11131,North Systems,Retail,APAC,Starter,2025-06-10,7,,active
+C11132,Cedar Studio,Software,APAC,Growth,2025-12-07,20,,active
+C11133,Pine Retail,Software,APAC,Growth,2026-01-21,21,,active
+C11134,Cedar Logistics,Retail,North America,Growth,2026-09-12,35,,active
+C11135,Blue Logistics,Education,North America,Enterprise,2025-01-13,196,,active
+C11136,Cedar Health,Retail,Europe,Enterprise,2025-04-15,49,,active
+C11137,Nova Retail,Media,Europe,Starter,2025-07-23,6,,active
+C11138,Lumen Studio,Media,APAC,Starter,2026-05-12,3,2026-08-31,churned
+C11139,Red Systems,Manufacturing,APAC,Starter,2025-11-14,4,2026-07-31,churned
+C11140,Cedar Capital,Software,North America,Growth,2025-10-15,35,,active
+C11141,Silver Health,Finance,North America,Growth,2026-04-08,15,,active
+C11142,North Works,Retail,APAC,Growth,2026-01-01,22,,active
+C11143,Apex Group,Education,APAC,Growth,2025-06-25,33,2026-07-31,churned
+C11144,Pine Health,Education,North America,Growth,2025-02-03,33,,active
+C11145,Lumen Labs,Manufacturing,North America,Enterprise,2025-09-18,233,,active
+C11146,Quantum Capital,Education,North America,Growth,2026-07-23,30,,active
+C11147,Silver Learning,Finance,North America,Growth,2025-12-23,31,2026-04-30,churned
+C11148,Bright Health,Manufacturing,North America,Growth,2025-01-10,20,,active
+C11149,Lumen Health,Healthcare,North America,Growth,2025-08-07,15,,active
+C11150,Cedar Health,Media,North America,Growth,2025-07-02,30,,active
+C11151,Nova Systems,Manufacturing,North America,Enterprise,2025-11-27,188,,active
+C11152,Nova Retail,Software,North America,Starter,2025-12-25,8,,active
+C11153,Cedar Logistics,Healthcare,North America,Growth,2026-10-18,24,,active
+C11154,North Logistics,Education,North America,Starter,2025-06-06,2,,active
+C11155,Atlas Learning,Media,Europe,Starter,2025-08-11,9,,active
+C11156,North Systems,Media,APAC,Growth,2025-12-26,29,,active
+C11157,Quantum Logistics,Manufacturing,APAC,Enterprise,2026-08-07,41,,active
+C11158,Pine Retail,Software,Europe,Enterprise,2026-02-25,79,,active
+C11159,Apex Group,Manufacturing,North America,Growth,2025-09-03,32,,active
+C11160,Lumen Studio,Software,North America,Growth,2026-05-12,29,,active
+C11161,Silver Systems,Manufacturing,Europe,Enterprise,2025-09-01,137,,active
+C11162,Cedar Health,Manufacturing,Europe,Growth,2026-10-11,21,,active
+C11163,Quantum Retail,Media,Europe,Starter,2025-05-06,8,,active
+C11164,Nova Retail,Manufacturing,APAC,Starter,2025-03-27,7,,active
+C11165,Cedar Retail,Media,Europe,Growth,2026-06-09,27,,active
+C11166,Pine Labs,Education,APAC,Growth,2025-06-08,13,,active
+C11167,Atlas Logistics,Finance,North America,Growth,2026-06-15,8,,active
+C11168,North Systems,Retail,North America,Growth,2025-12-10,32,,active
+C11169,Cedar Learning,Healthcare,North America,Growth,2025-10-11,30,2026-03-31,churned
+C11170,Cedar Learning,Software,Europe,Growth,2025-02-11,37,2025-09-30,churned
+C11171,Blue Learning,Manufacturing,Europe,Starter,2026-05-02,6,,active
+C11172,Lumen Group,Finance,North America,Growth,2025-02-11,29,2025-02-28,churned
+C11173,Bright Works,Media,North America,Starter,2026-10-04,3,,active
+C11174,Lumen Studio,Media,Europe,Starter,2026-07-02,5,,active
+C11175,Bright Retail,Education,North America,Growth,2025-06-01,11,,active
+C11176,North Learning,Media,North America,Growth,2025-03-16,11,2026-01-31,churned
+C11177,Atlas Systems,Software,Europe,Starter,2026-07-02,5,,active
+C11178,Apex Retail,Finance,LATAM,Starter,2025-09-09,2,,active
+C11179,Apex Retail,Software,North America,Growth,2025-03-09,25,,active
+C11180,Silver Learning,Retail,APAC,Starter,2025-10-11,4,2026-07-31,churned
+C11181,Blue Labs,Finance,North America,Growth,2025-05-18,23,2025-05-31,churned
+C11182,Silver Health,Manufacturing,Europe,Starter,2025-08-13,7,,active
+C11183,Atlas Systems,Manufacturing,North America,Growth,2026-01-05,8,,active
+C11184,Red Studio,Manufacturing,North America,Starter,2026-08-27,5,,active
+C11185,Quantum Systems,Media,APAC,Enterprise,2026-05-24,71,,active
+C11186,Lumen Learning,Media,Europe,Starter,2025-03-13,2,,active
+C11187,Red Works,Healthcare,North America,Starter,2025-09-27,7,,active
+C11188,Atlas Health,Software,LATAM,Growth,2025-10-08,23,,active
+C11189,Cedar Works,Finance,APAC,Growth,2026-11-17,25,,active
+C11190,Bright Works,Media,North America,Starter,2025-02-27,8,,active
+C11191,Pine Studio,Finance,Europe,Starter,2025-10-02,7,,active
+C11192,Bright Works,Media,Europe,Growth,2026-08-05,10,,active
+C11193,Bright Labs,Software,North America,Starter,2025-08-05,5,,active
+C11194,Pine Systems,Finance,Europe,Starter,2025-05-24,6,2026-07-31,churned
+C11195,Lumen Systems,Software,North America,Growth,2025-11-14,16,,active
+C11196,Nova Learning,Education,APAC,Starter,2025-06-12,6,2026-11-30,churned
+C11197,North Capital,Finance,North America,Starter,2026-09-26,8,,active
+C11198,Cedar Learning,Retail,LATAM,Enterprise,2025-02-17,188,,active
+C11199,Blue Capital,Finance,North America,Starter,2025-04-27,3,,active
+C11200,Quantum Capital,Education,North America,Enterprise,2025-02-27,173,,active
+C11201,Bright Studio,Media,North America,Growth,2026-03-20,9,,active
+C11202,Lumen Logistics,Media,LATAM,Starter,2025-06-01,3,,active
+C11203,Nova Studio,Retail,APAC,Growth,2026-08-25,19,,active
+C11204,Pine Health,Software,North America,Starter,2026-08-07,6,,active
+C11205,Apex Capital,Manufacturing,Europe,Growth,2026-09-03,22,,active
+C11206,Nova Works,Finance,Europe,Starter,2025-05-06,3,,active
+C11207,Red Retail,Retail,Europe,Starter,2025-01-14,3,2025-10-31,churned
+C11208,Nova Systems,Education,North America,Enterprise,2025-07-17,109,,active
+C11209,Quantum Studio,Finance,LATAM,Starter,2026-10-13,9,,active
+C11210,Nova Labs,Education,North America,Growth,2026-04-15,21,,active
+C11211,Quantum Labs,Education,APAC,Starter,2025-01-06,3,,active
+C11212,Nova Group,Media,North America,Growth,2026-02-03,28,,active
+C11213,Red Group,Retail,Europe,Starter,2026-09-16,2,,active
+C11214,Nova Studio,Media,Europe,Starter,2026-10-21,2,,active
+C11215,Silver Studio,Media,Europe,Enterprise,2026-03-16,178,,active
+C11216,Red Group,Finance,Europe,Growth,2026-07-17,8,,active
+C11217,Pine Systems,Media,Europe,Starter,2026-06-27,3,,active
+C11218,Bright Works,Education,North America,Starter,2025-07-11,4,,active
+C11219,North Retail,Media,North America,Starter,2025-02-02,4,,active
+C11220,Silver Studio,Finance,LATAM,Growth,2026-03-08,27,,active
+C11221,Bright Group,Software,North America,Starter,2025-03-09,5,2026-07-31,churned
+C11222,Pine Capital,Retail,North America,Growth,2025-07-18,27,,active
+C11223,Cedar Health,Education,North America,Growth,2026-11-05,16,,active
+C11224,Nova Labs,Media,Europe,Enterprise,2025-11-18,84,,active
+C11225,Silver Logistics,Education,LATAM,Starter,2025-10-07,7,2026-01-31,churned
+C11226,North Works,Education,Europe,Starter,2026-10-14,2,,active
+C11227,Cedar Capital,Media,North America,Growth,2025-05-09,12,,active
+C11228,Silver Group,Healthcare,North America,Starter,2026-11-21,5,,active
+C11229,Blue Health,Retail,North America,Starter,2026-08-10,7,,active
+C11230,Nova Capital,Media,North America,Starter,2025-07-10,6,2026-11-30,churned
+C11231,Lumen Group,Software,North America,Starter,2025-06-26,2,,active
+C11232,Nova Labs,Healthcare,North America,Growth,2025-03-02,36,,active
+C11233,Pine Logistics,Manufacturing,LATAM,Growth,2026-08-09,26,,active
+C11234,Blue Labs,Retail,North America,Starter,2025-04-09,6,,active
+C11235,Apex Capital,Retail,Europe,Enterprise,2025-01-14,245,,active
+C11236,Bright Retail,Media,North America,Starter,2026-08-06,7,,active
+C11237,Silver Health,Software,North America,Starter,2025-12-05,8,,active
+C11238,Nova Systems,Education,APAC,Starter,2026-02-01,2,,active
+C11239,Quantum Logistics,Software,North America,Starter,2026-03-06,9,2026-08-31,churned
+C11240,North Works,Software,North America,Starter,2025-01-19,9,,active
+C11241,Cedar Capital,Education,APAC,Growth,2025-02-06,25,,active
+C11242,North Logistics,Finance,North America,Starter,2025-10-07,6,,active
+C11243,Silver Learning,Finance,North America,Starter,2025-01-16,3,2025-03-31,churned
+C11244,Atlas Studio,Retail,LATAM,Starter,2025-10-14,4,,active
+C11245,Red Capital,Manufacturing,North America,Enterprise,2026-03-09,117,,active
+C11246,North Learning,Retail,APAC,Growth,2026-01-08,22,,active
+C11247,North Logistics,Manufacturing,North America,Starter,2025-12-08,8,,active
+C11248,Lumen Labs,Finance,Europe,Starter,2025-01-01,8,2025-01-31,churned
+C11249,Silver Retail,Software,North America,Starter,2025-05-15,3,,active
+C11250,Cedar Works,Finance,North America,Starter,2026-08-14,6,2026-11-30,churned
+C11251,Pine Studio,Media,LATAM,Enterprise,2025-03-01,179,,active
+C11252,Cedar Systems,Finance,LATAM,Enterprise,2025-10-10,55,,active
+C11253,Blue Logistics,Media,North America,Starter,2025-01-24,4,2025-02-28,churned
+C11254,Red Learning,Software,APAC,Growth,2026-09-15,37,,active
+C11255,North Labs,Media,North America,Starter,2025-03-02,9,,active
+C11256,Silver Studio,Retail,North America,Starter,2025-08-16,7,,active
+C11257,Nova Health,Manufacturing,North America,Starter,2025-11-12,4,,active
+C11258,Silver Learning,Software,Europe,Starter,2026-03-24,3,,active
+C11259,Atlas Capital,Healthcare,APAC,Growth,2026-09-27,18,,active
+C11260,North Learning,Manufacturing,APAC,Starter,2026-03-05,6,,active
+C11261,Cedar Labs,Retail,APAC,Growth,2025-07-05,16,,active
+C11262,Nova Capital,Media,Europe,Growth,2025-02-22,21,2025-04-30,churned
+C11263,North Studio,Media,North America,Growth,2026-02-02,25,,active
+C11264,Nova Labs,Healthcare,North America,Starter,2026-10-18,7,,active
+C11265,Blue Studio,Healthcare,Europe,Starter,2025-01-14,9,2026-07-31,churned
+C11266,Lumen Logistics,Media,LATAM,Growth,2026-04-02,9,,active
+C11267,Apex Learning,Finance,Europe,Growth,2025-03-18,25,,active
+C11268,Pine Retail,Media,Europe,Growth,2025-09-21,26,,active
+C11269,Atlas Works,Education,LATAM,Starter,2025-10-11,7,,active
+C11270,Silver Logistics,Finance,APAC,Starter,2025-12-05,3,,active
+C11271,Quantum Health,Education,APAC,Growth,2026-11-06,24,,active
+C11272,Cedar Works,Finance,Europe,Growth,2026-02-03,11,,active
+C11273,Bright Learning,Education,North America,Starter,2025-07-19,2,2026-01-31,churned
+C11274,Pine Studio,Healthcare,APAC,Growth,2026-03-14,16,,active
+C11275,Bright Health,Education,Europe,Starter,2025-09-16,6,,active
+C11276,Apex Labs,Education,APAC,Growth,2025-08-16,22,2025-09-30,churned
+C11277,Pine Logistics,Finance,North America,Growth,2025-07-10,27,2026-11-30,churned
+C11278,Silver Group,Finance,LATAM,Growth,2025-10-23,22,,active
+C11279,Cedar Health,Manufacturing,North America,Starter,2025-05-17,6,,active
+C11280,Silver Labs,Retail,APAC,Enterprise,2025-05-08,176,,active
+C11281,Blue Works,Healthcare,APAC,Enterprise,2025-03-23,102,,active
+C11282,Apex Learning,Education,North America,Enterprise,2025-08-06,78,,active
+C11283,Lumen Group,Retail,APAC,Growth,2025-06-14,16,,active
+C11284,Atlas Labs,Manufacturing,Europe,Starter,2026-06-04,9,,active
+C11285,Apex Group,Media,Europe,Enterprise,2026-06-11,109,,active
+C11286,Lumen Systems,Finance,North America,Growth,2025-07-20,38,,active
+C11287,Quantum Health,Manufacturing,North America,Growth,2025-12-17,8,,active
+C11288,Nova Systems,Software,North America,Growth,2026-08-24,34,,active
+C11289,Pine Systems,Manufacturing,Europe,Starter,2025-07-14,3,,active
+C11290,Atlas Group,Finance,Europe,Growth,2025-11-05,11,,active
+C11291,Bright Logistics,Retail,APAC,Growth,2025-09-03,17,,active
+C11292,North Group,Media,APAC,Starter,2026-01-26,2,,active
+C11293,Bright Learning,Software,North America,Starter,2026-10-25,6,,active
+C11294,Apex Studio,Media,North America,Starter,2025-03-24,7,,active
+C11295,Atlas Labs,Media,APAC,Starter,2026-10-04,9,,active
+C11296,Bright Works,Manufacturing,LATAM,Enterprise,2026-01-04,153,,active
+C11297,Lumen Labs,Media,North America,Starter,2026-05-21,7,2026-06-30,churned
+C11298,Silver Systems,Education,Europe,Starter,2026-01-25,7,,active
+C11299,Blue Labs,Retail,North America,Growth,2026-07-12,24,,active
+C11300,Atlas Works,Media,LATAM,Starter,2025-06-19,9,,active
+C11301,Cedar Learning,Education,North America,Starter,2026-02-22,7,,active
+C11302,Atlas Learning,Education,APAC,Growth,2025-05-25,13,,active
+C11303,Red Labs,Software,APAC,Starter,2025-10-15,5,2026-06-30,churned
+C11304,Quantum Works,Healthcare,North America,Growth,2026-02-23,29,,active
+C11305,Blue Capital,Healthcare,APAC,Growth,2025-04-23,9,,active
+C11306,North Studio,Healthcare,North America,Growth,2025-02-17,12,,active
+C11307,Blue Works,Education,Europe,Starter,2026-05-13,7,,active
+C11308,Cedar Health,Media,Europe,Starter,2026-05-01,5,,active
+C11309,Red Systems,Healthcare,LATAM,Starter,2026-01-07,7,2026-09-30,churned
+C11310,North Retail,Retail,Europe,Enterprise,2025-06-03,94,2026-11-30,churned
+C11311,Red Group,Manufacturing,APAC,Growth,2026-01-21,28,,active
+C11312,North Systems,Healthcare,Europe,Growth,2025-02-23,39,,active
+C11313,Atlas Capital,Media,North America,Growth,2026-01-23,35,,active
+C11314,Red Systems,Manufacturing,LATAM,Starter,2025-11-08,4,,active
+C11315,Lumen Labs,Software,North America,Growth,2025-12-14,33,,active
+C11316,Atlas Health,Healthcare,LATAM,Starter,2025-09-11,9,,active
+C11317,Bright Logistics,Education,LATAM,Starter,2025-04-26,8,,active
+C11318,Blue Works,Software,APAC,Growth,2026-03-06,29,,active
+C11319,Nova Retail,Healthcare,Europe,Starter,2025-09-20,2,2025-10-31,churned
+C11320,Quantum Systems,Software,Europe,Growth,2026-03-10,30,,active
+C11321,North Group,Retail,LATAM,Growth,2025-07-26,39,2025-08-31,churned
+C11322,Silver Systems,Manufacturing,Europe,Starter,2025-02-11,4,,active
+C11323,Silver Group,Healthcare,APAC,Growth,2025-11-06,26,,active
+C11324,North Capital,Manufacturing,APAC,Starter,2025-12-10,4,2026-08-31,churned
+C11325,North Capital,Finance,APAC,Enterprise,2026-09-26,164,,active
+C11326,Bright Works,Media,Europe,Starter,2026-08-13,4,,active
+C11327,Bright Capital,Media,Europe,Growth,2025-01-21,27,,active
+C11328,Bright Works,Manufacturing,North America,Enterprise,2026-04-03,129,,active
+C11329,Cedar Works,Manufacturing,North America,Growth,2025-05-26,16,,active
+C11330,Bright Systems,Software,North America,Starter,2026-02-12,7,,active
+C11331,Quantum Works,Software,APAC,Starter,2025-07-10,4,,active
+C11332,Cedar Works,Media,North America,Growth,2025-06-07,24,,active
+C11333,Silver Health,Software,LATAM,Growth,2025-09-16,36,,active
+C11334,Nova Logistics,Software,North America,Starter,2025-10-19,9,,active
+C11335,Red Learning,Media,North America,Starter,2026-02-25,6,2026-04-30,churned
+C11336,Blue Group,Retail,APAC,Enterprise,2026-01-15,216,,active
+C11337,Silver Retail,Finance,Europe,Starter,2026-02-19,9,,active
+C11338,Pine Systems,Software,North America,Starter,2025-07-22,4,,active
+C11339,Bright Logistics,Education,APAC,Growth,2026-02-08,14,,active
+C11340,Bright Works,Retail,North America,Starter,2025-07-21,4,,active
+C11341,Red Capital,Healthcare,LATAM,Enterprise,2025-12-08,162,,active
+C11342,Apex Learning,Software,North America,Starter,2025-09-13,2,2026-09-30,churned
+C11343,North Retail,Manufacturing,APAC,Starter,2025-11-26,6,2026-08-31,churned
+C11344,Atlas Learning,Media,Europe,Starter,2025-01-14,4,2025-06-30,churned
+C11345,Atlas Health,Finance,LATAM,Starter,2025-10-19,2,2026-05-31,churned
+C11346,Nova Learning,Retail,North America,Enterprise,2025-04-21,42,2025-10-31,churned
+C11347,Nova Capital,Education,LATAM,Starter,2025-07-02,7,,active
+C11348,Red Capital,Retail,North America,Starter,2025-02-26,5,2026-06-30,churned
+C11349,North Health,Retail,Europe,Enterprise,2026-01-07,120,,active
+C11350,Quantum Learning,Manufacturing,Europe,Starter,2026-08-13,4,,active
+C11351,North Studio,Manufacturing,Europe,Growth,2025-07-16,21,,active
+C11352,Cedar Retail,Retail,Europe,Enterprise,2025-02-14,164,,active
+C11353,Silver Systems,Retail,APAC,Enterprise,2025-12-06,78,,active
+C11354,Lumen Logistics,Media,North America,Starter,2025-03-18,9,,active
+C11355,Red Works,Software,North America,Starter,2026-08-13,6,,active
+C11356,Red Labs,Finance,APAC,Starter,2025-03-11,3,2026-02-28,churned
+C11357,Pine Logistics,Education,Europe,Growth,2025-07-19,29,,active
+C11358,Lumen Capital,Software,Europe,Starter,2025-10-13,5,,active
+C11359,Pine Works,Manufacturing,Europe,Starter,2025-02-03,9,2025-03-31,churned
+C11360,Bright Retail,Manufacturing,LATAM,Starter,2025-06-27,9,,active
+C11361,Bright Logistics,Healthcare,North America,Starter,2025-05-07,8,,active
+C11362,Quantum Group,Media,LATAM,Growth,2026-03-19,31,,active
+C11363,Quantum Learning,Healthcare,North America,Starter,2026-11-24,9,,active
+C11364,Atlas Systems,Manufacturing,APAC,Starter,2025-07-02,5,2025-07-31,churned
+C11365,Quantum Retail,Retail,LATAM,Starter,2026-05-02,9,,active
+C11366,Bright Studio,Manufacturing,North America,Starter,2025-03-14,4,2025-06-30,churned
+C11367,Apex Systems,Education,APAC,Starter,2025-11-04,7,,active
+C11368,Blue Group,Manufacturing,North America,Starter,2025-08-14,8,,active
+C11369,Blue Studio,Manufacturing,North America,Growth,2025-05-23,16,2025-11-30,churned
+C11370,Atlas Capital,Education,Europe,Starter,2026-06-23,7,,active
+C11371,Lumen Capital,Software,APAC,Growth,2026-03-19,25,,active
+C11372,Bright Capital,Finance,North America,Starter,2025-03-26,8,2025-07-31,churned
+C11373,Apex Group,Finance,LATAM,Starter,2025-06-13,2,,active
+C11374,Pine Labs,Media,North America,Starter,2026-05-16,6,,active
+C11375,Pine Logistics,Finance,North America,Enterprise,2026-11-24,158,,active
+C11376,North Systems,Media,North America,Starter,2025-12-11,5,,active
+C11377,Red Health,Software,North America,Starter,2026-07-06,4,,active
+C11378,Lumen Logistics,Healthcare,North America,Growth,2026-11-26,31,,active
+C11379,Cedar Labs,Finance,North America,Starter,2026-03-01,6,,active
+C11380,North Studio,Manufacturing,North America,Starter,2026-01-04,8,2026-09-30,churned
+C11381,Silver Labs,Retail,North America,Starter,2025-04-22,8,,active
+C11382,Nova Systems,Finance,Europe,Growth,2025-07-18,34,,active
+C11383,Atlas Group,Retail,North America,Starter,2025-12-18,2,2026-04-30,churned
+C11384,Cedar Works,Media,APAC,Enterprise,2026-09-19,188,,active
+C11385,Silver Capital,Media,Europe,Starter,2025-06-10,9,,active
+C11386,Lumen Works,Manufacturing,North America,Growth,2025-08-23,33,,active
+C11387,Lumen Logistics,Software,North America,Growth,2025-01-16,9,,active
+C11388,Lumen Labs,Education,North America,Growth,2026-02-09,8,,active
+C11389,North Labs,Healthcare,LATAM,Starter,2025-09-03,5,,active
+C11390,Silver Group,Finance,Europe,Starter,2026-05-09,8,,active
+C11391,Nova Labs,Education,North America,Starter,2025-04-09,3,2026-02-28,churned
+C11392,Bright Group,Education,North America,Enterprise,2026-01-25,140,,active
+C11393,Blue Capital,Healthcare,APAC,Starter,2026-02-16,2,,active
+C11394,Bright Capital,Finance,APAC,Growth,2025-09-22,22,,active
+C11395,Lumen Health,Software,APAC,Growth,2025-04-23,23,,active
+C11396,Red Works,Education,APAC,Enterprise,2025-08-21,123,,active
+C11397,Cedar Health,Media,North America,Starter,2026-03-09,4,,active
+C11398,Lumen Retail,Media,APAC,Starter,2025-04-06,7,,active
+C11399,Blue Logistics,Retail,North America,Enterprise,2025-02-02,56,,active
