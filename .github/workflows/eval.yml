@@ -10,14 +10,17 @@ permissions:
 jobs:
   eval:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - name: Run evaluation
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MAX_RPM: "12"          # stay inside the free-tier per-minute limits
+          GEMINI_EMBED_MAX_RPM: "80"
         run: python -m jarvis.eval.run
       - name: Commit results
         run: |
