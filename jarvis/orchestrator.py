@@ -113,4 +113,8 @@ def answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: B
             Synthesis, "synthesis",
             "You are JARVIS, a senior analyst. Never invent numbers: use only the data findings and the sources.")
         out.text = syn.answer
+        # the sources panel must list exactly what the final text cites
+        valid = {sid for sid, _, _ in out.rag.sources}
+        cited = [c for c in dict.fromkeys(re.findall(r"\[(S\d+)\]", out.text)) if c in valid]
+        out.rag.cited = cited or out.rag.cited
     return out
