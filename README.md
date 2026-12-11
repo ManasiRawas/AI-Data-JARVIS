@@ -6,7 +6,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white) ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black) ![FAISS](https://img.shields.io/badge/FAISS-0467DF) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![CI](https://github.com/ManasiRawas/AI-Data-JARVIS/actions/workflows/ci.yml/badge.svg)
 
-| Ask: answer, chart and cited sources | Auto insights on any table |
+| Live answer: data + documents, with the SQL result checked against the board report | Auto insights on any table |
 |---|---|
 | ![answer](docs/screenshots/answer.png) | ![insights](docs/screenshots/insights.png) |
 
@@ -48,11 +48,17 @@ The board reports' numbers are computed from the generated data, so the document
 
 ## Evaluation
 
+Measured on the live model (`gemini-3.5-flash-lite`, free tier) by the `LLM evaluation` workflow; full per-question results are in `jarvis/eval/results.json` and on the app's **Quality** page.
+
 | Metric | Result |
 |---|---|
-| Retrieval hit@3 (hybrid) | **100%** of 16 questions find the page holding the answer in the top 3 |
-| Retrieval MRR (hybrid / keyword / dense) | 0.97 / 1.00 / 0.95 (offline, local embeddings) |
-| Text-to-SQL execution accuracy, RAG answer & citation accuracy, refusals, routing | Measured with the live model by the `LLM evaluation` workflow; see the app's **Quality** page |
+| Text-to-SQL execution accuracy | **93%** (14/15; the one miss returned the right counts keyed by quarter start date instead of quarter number, and is still graded as a miss) |
+| RAG answer accuracy | **100%** of answerable document questions contain the expected facts |
+| Citation accuracy | **100%** cite the correct document |
+| Correct refusals | **100%** of deliberately unanswerable questions get "not in the documents" instead of a guess |
+| Routing accuracy | **100%** (data / documents / both / general) |
+| Retrieval hit@1 / MRR (hybrid, Gemini embeddings) | **100% / 1.00** (dense alone: 94% / 0.97) |
+| Cost of a full run | 78 model calls, ~33k input tokens, median 0.6 s per call |
 
 Golden set: 15 SQL questions with reference queries, 19 document questions (3 deliberately unanswerable), 9 routing questions (`jarvis/eval/golden.py`). SQL is graded by **execution accuracy**: the generated query's result must match the reference query's result, ignoring column names and row order.
 
@@ -62,7 +68,7 @@ Golden set: 15 SQL questions with reference queries, 19 document questions (3 de
 pip install -r requirements-dev.txt
 export GEMINI_API_KEY=...          # free key from aistudio.google.com (optional: without it, profiling and search still work)
 streamlit run app.py
-pytest -q                          # 33 tests, including the UI; uses a scripted LLM, no key needed
+pytest -q                          # 35 tests, including the UI; uses a scripted LLM, no key needed
 python -m jarvis.eval.run          # full evaluation (or --offline for retrieval only)
 ```
 
