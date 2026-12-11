@@ -136,6 +136,7 @@ def test_both_route_combines_data_and_docs(demo):
 
     a = answer("Why did churn rise in Q3?", store, index, FakeLLM(responder))
     assert a.route == "both" and a.sql.ok and a.rag.found and "95" in a.text
+    assert [sid for sid, _ in a.rag.citations] == ["S1"]          # panel matches the final text
 
 
 def test_router_never_picks_missing_source(demo):
@@ -169,3 +170,12 @@ def test_results_match_ignores_names_and_order():
     b = pd.DataFrame({"x": [2, 1], "y": ["B", "A"]})
     assert results_match(a, b)
     assert not results_match(a, pd.DataFrame({"x": [3, 1], "y": ["B", "A"]}))
+
+
+def test_sources_panel_follows_synthesis_citations(demo):
+    store, index = demo
+    r = {"route": {"route": "both"}, "sql_plan": {"sql": "SELECT 1 AS x"}, "sql_answer": {"answer": "x is 1"},
+         "rag_answer": {"found": True, "answer": "a [S1]", "cited": ["S1"]},
+         "synthesis": {"answer": "Combined view [S2] and [S3], plus an invented [S99]."}}
+    a = answer("why?", store, index, FakeLLM(lambda p, _: r[p]))
+    assert [sid for sid, _ in a.rag.citations] == ["S2", "S3"]
