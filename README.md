@@ -1,94 +1,88 @@
-# AI Data Analyst JARVIS
+# JARVIS · AI Data Analyst
 
-### Interactive Data Analytics Dashboard Using Python
+**Ask questions about your data and your documents in plain English.** JARVIS writes and runs SQL on your tables, answers from your PDFs with page citations, and combines the two when a question needs both, such as *"Why did churn rise in Q3, and does the data back up the board report?"*. Every answer shows its working: the SQL, the result, a chart and the exact source passages.
 
-AI Data Analyst JARVIS is a web-based analytics application that allows users to upload CSV datasets and explore them through dataset previews, missing-value analysis, descriptive statistics, and interactive visualizations.
+**▶ Live app:** https://ai-data-jarvis-ew4nkkyz7e2bgj9iwxysh4.streamlit.app · Built by [Manasi Rawas](https://linkedin.com/in/manasi-rawas-analytics)
 
-## Features
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white) ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black) ![FAISS](https://img.shields.io/badge/FAISS-0467DF) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![CI](https://github.com/ManasiRawas/AI-Data-JARVIS/actions/workflows/ci.yml/badge.svg)
 
-- Upload CSV datasets
-- Preview dataset records
-- Display row and column counts
-- List dataset columns
-- Analyze missing values
-- Generate interactive Plotly charts for supported HR dataset columns
-- View descriptive statistics
-- Download the uploaded dataset as CSV
+| Ask: answer, chart and cited sources | Auto insights on any table |
+|---|---|
+| ![answer](docs/screenshots/answer.png) | ![insights](docs/screenshots/insights.png) |
 
-## Technology Stack
+## What it does
 
-- Python
-- Pandas
-- NumPy
-- Streamlit
-- Plotly
+| Capability | How it works |
+|---|---|
+| **Text-to-SQL** | The model gets a schema summary (types, example values, ranges) and returns structured output: SQL, a chart and its assumptions. The query runs in DuckDB and the answer is written **only from the returned rows**, so numbers are never invented. |
+| **Safe SQL by design** | Every model-written query passes a **SQL guard** built on sqlglot: exactly one read-only `SELECT`, known tables only, no file/system functions (`read_csv`, `getenv`, ...), no `COPY`/`ATTACH`/`PRAGMA`, plus an automatic row limit. DuckDB external access is also disabled at engine level. |
+| **Self-correction** | If a query fails, the error goes back to the model, which writes a corrected query (up to 2 retries). The app shows the failed attempts. |
+| **RAG with citations** | PDFs, DOCX, TXT and Markdown are split into page-aware chunks. **Hybrid retrieval** combines BM25 (with stemming) and vector search (Gemini embeddings in a FAISS index), fused with **Reciprocal Rank Fusion**. Answers must cite sources: invented citation ids are dropped, and uncited answers are refused. Retrieved text is wrapped as data, a basic prompt-injection defence. |
+| **Router** | Sends each question to SQL, documents, both, or a general reply, and never to a source that isn't loaded. "Both" answers take the numbers from the data and the reasons from the documents, and say where they agree or conflict. |
+| **Auto insights** | Works on any table with no AI key: data-quality score, missing values, duplicates, outliers, skew, correlations, automatic charts, an AI executive summary and a **PDF report**. |
+| **Evaluation** | A golden test set measures text-to-SQL **execution accuracy**, retrieval **hit@k / MRR**, answer and **citation accuracy**, **correct refusals** on unanswerable questions, and routing accuracy. It runs in GitHub Actions and is shown on the app's Quality page. |
+| **Guardrails for a public demo** | Per-session question limit, a cache for repeated demo questions, a model fallback chain on rate limits, and a usage log (model, latency, tokens). |
 
-## Project Structure
+## Architecture
 
-```text
-AI-Data-JARVIS/
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── data/
-│   ├── aug_train.csv
-│   ├── aug_test.csv
-│   └── sample_submission.csv
-└── reports/
+```mermaid
+flowchart LR
+  Q[Question] --> R{Router}
+  R -->|data| S[Text-to-SQL agent<br/>schema prompt · structured output]
+  S --> G[SQL guard<br/>sqlglot] --> D[(DuckDB<br/>read-only)]
+  D -- error --> S
+  R -->|docs| H[Hybrid retrieval<br/>BM25 + FAISS vectors · RRF]
+  H --> A[Grounded answer<br/>validated citations]
+  R -->|both| S & H
+  D --> Y[Synthesis<br/>numbers from data · reasons from docs]
+  A --> Y --> O[Answer + chart + SQL + sources]
 ```
 
-The local virtual environment (`venv/`) is excluded from version control.
+## Demo workspace
 
-## Run Locally
+The app opens on **Nimbus Analytics**, a fictional B2B SaaS company built for this project (`jarvis/demo/build_demo.py`):
+- **Tables:** `customers` (1,400), `invoices` (16,912), `support_tickets` (7,523)
+- **Documents (6 PDFs):** metrics handbook, pricing and refund policy, customer success playbook, security and data policy, Q2 and Q3 2026 board reports
 
-1. Clone the repository:
+The board reports' numbers are computed from the generated data, so the documents and the tables tell one consistent story: after a Starter price rise and an APAC support staffing gap, churn doubled in Q3. That's what makes "data + documents" questions meaningful. Switch to **My own files** in the sidebar to upload your own CSV/Excel/Parquet tables and PDF/DOCX/TXT documents.
 
-   ```bash
-   git clone https://github.com/ManasiRawas/AI-Data-JARVIS.git
-   cd AI-Data-JARVIS
-   ```
+## Evaluation
 
-2. Create and activate a virtual environment:
+| Metric | Result |
+|---|---|
+| Retrieval hit@3 (hybrid) | **100%** of 16 questions find the page holding the answer in the top 3 |
+| Retrieval MRR (hybrid / keyword / dense) | 0.97 / 1.00 / 0.95 (offline, local embeddings) |
+| Text-to-SQL execution accuracy, RAG answer & citation accuracy, refusals, routing | Measured with the live model by the `LLM evaluation` workflow; see the app's **Quality** page |
 
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
+Golden set: 15 SQL questions with reference queries, 19 document questions (3 deliberately unanswerable), 9 routing questions (`jarvis/eval/golden.py`). SQL is graded by **execution accuracy**: the generated query's result must match the reference query's result, ignoring column names and row order.
 
-3. Install dependencies:
+## Run it
 
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
+```bash
+pip install -r requirements-dev.txt
+export GEMINI_API_KEY=...          # free key from aistudio.google.com (optional: without it, profiling and search still work)
+streamlit run app.py
+pytest -q                          # 33 tests, including the UI; uses a scripted LLM, no key needed
+python -m jarvis.eval.run          # full evaluation (or --offline for retrieval only)
+```
 
-4. Start the application:
+On Streamlit Community Cloud, add `GEMINI_API_KEY` under **App settings → Secrets**. For the scheduled evaluation, add the same key as a GitHub Actions secret.
 
-   ```bash
-   streamlit run app.py
-   ```
-
-Open http://localhost:8501 in your browser.
-
-## Included Dataset
-
-The `data/` directory contains HR analytics CSV files: `aug_train.csv`, `aug_test.csv`, and `sample_submission.csv`. The application also accepts other CSV files; visualizations are displayed when their expected columns are present.
-
-## Future Improvements
-
-- Natural-language AI analysis
-- Automated data cleaning and preprocessing
-- Additional visualizations
-- Machine-learning model integration
-- Exportable analytical reports
-
-## Author
-
-**Manasi Rawas**
-
-- GitHub: https://github.com/ManasiRawas
-- LinkedIn: https://linkedin.com/in/manasi-rawas-analytics
-- Repository: https://github.com/ManasiRawas/AI-Data-JARVIS
+## Project layout
+```
+app.py                    Streamlit UI (Ask, Auto insights, Document search, Quality, How it works)
+jarvis/llm.py             Gemini client: structured output, fallback models, embeddings, usage log; FakeLLM for tests
+jarvis/datastore.py       DuckDB store + SQL guard
+jarvis/sql_agent.py       text-to-SQL with self-correction
+jarvis/documents.py       loaders, page-aware chunking, BM25 + FAISS hybrid retrieval with RRF
+jarvis/rag_agent.py       cited answers with citation validation and refusals
+jarvis/orchestrator.py    router + data/document synthesis
+jarvis/profiling.py       automatic profiling and charts
+jarvis/report.py          result charts and the PDF report
+jarvis/eval/              golden set and evaluation harness
+jarvis/demo/              demo data + document generator
+tests/                    unit, pipeline and UI tests
+```
 
 ---
-Built with Python, Pandas, Streamlit, and Plotly.
+Built by **Manasi Rawas** · [LinkedIn](https://linkedin.com/in/manasi-rawas-analytics) · [GitHub](https://github.com/ManasiRawas)

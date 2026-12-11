@@ -1,4 +1,7 @@
-.DS_Store
-venv/
 __pycache__/
+.pytest_cache/
+.venv/
+venv/
+.streamlit/secrets.toml
 .env
+.DS_Store
