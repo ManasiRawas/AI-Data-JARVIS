@@ -179,3 +179,32 @@ def test_sources_panel_follows_synthesis_citations(demo):
          "synthesis": {"answer": "Combined view [S2] and [S3], plus an invented [S99]."}}
     a = answer("why?", store, index, FakeLLM(lambda p, _: r[p]))
     assert [sid for sid, _ in a.rag.citations] == ["S2", "S3"]
+
+
+# ---------- rate-limit handling ----------
+def test_gemini_waits_and_retries_on_429(monkeypatch):
+    import jarvis.llm as L
+
+    class Err(Exception):
+        code = 429
+
+    class Resp:
+        text, parsed, usage_metadata = "ok", None, None
+
+    calls = {"n": 0}
+
+    class Models:
+        def generate_content(self, **kw):
+            calls["n"] += 1
+            if calls["n"] <= 2:                     # both models rate-limited on the first pass
+                raise Err("Please retry in 1.5s.")
+            return Resp()
+
+    g = L.GeminiLLM.__new__(L.GeminiLLM)
+    L.BaseLLM.__init__(g)
+    g._client = type("C", (), {"models": Models()})()
+    g._types = type("T", (), {"GenerateContentConfig": lambda **kw: kw})
+    g.models, g.gen_limit = ["m1", "m2"], L.RateLimiter(0)
+    slept = []
+    monkeypatch.setattr(L.time, "sleep", lambda s: slept.append(s))
+    assert g.text("hi", "t") == "ok" and slept == [2.5]

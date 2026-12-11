@@ -146,7 +146,10 @@ class DocIndex:
 
     def _dense(self, query: str, k: int) -> list[int]:
         if self.mode == "gemini":
-            q = _normalise(np.array(self.llm.embed([query], "RETRIEVAL_QUERY")))
+            cache = self.__dict__.setdefault("_qcache", {})   # one embedding call per distinct query
+            if query not in cache:
+                cache[query] = _normalise(np.array(self.llm.embed([query], "RETRIEVAL_QUERY")))
+            q = cache[query]
         else:
             q = _normalise(self.embedder.transform([query]))
         _, idx = self.faiss.search(q, min(k, len(self.chunks)))
