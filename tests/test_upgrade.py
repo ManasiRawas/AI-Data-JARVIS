@@ -97,18 +97,31 @@ def test_question_without_period_or_metric_is_left_alone(demo, metrics):
     assert from_question("Why did the CEO resign in Q3 2026?", demo[0], metrics) is None
 
 
-def test_answer_uses_definition_and_root_cause(demo, metrics):
+def test_why_question_uses_the_exact_calculation_not_model_sql(demo, metrics):
     seen = {}
 
     def llm(purpose, prompt):
         seen[purpose] = prompt
-        return {"route": {"route": "both"}, "sql_plan": {"sql": "SELECT count(*) AS n FROM customers"}, "sql_answer": {"answer": "8.1%"},
-                "rag_answer": {"found": True, "answer": "Price [S1].", "cited": ["S1"]}, "synthesis": {"answer": "APAC [S1]."}}[purpose]
+        return {"route": {"route": "both"}, "rag_answer": {"found": True, "answer": "Price [S1].", "cited": ["S1"]},
+                "synthesis": {"answer": "The data shows APAC. Price and staffing [S1, S2]."}}[purpose]          # a call for SQL would raise KeyError
 
     a = answer("Why did churn rise in Q3 2026?", *demo, FakeLLM(llm), metrics=metrics)
-    assert "OFFICIAL METRIC DEFINITION" in seen["sql_plan"] and "ROOT-CAUSE ANALYSIS" in seen["synthesis"] and "APAC" in seen["synthesis"]
-    assert "NOT in the documents" in seen["synthesis"]          # computed figures must not be credited to a report
-    assert a.drivers.split_by == "region" and [c.purpose for c in a.trace] == ["route", "sql_plan", "sql_answer", "rag_answer", "synthesis"]
+    assert [c.purpose for c in a.trace] == ["route", "rag_answer", "synthesis"]
+    syn = seen["synthesis"]
+    assert "NOT in the documents" in syn and "APAC: 3.1% -> 16.7%" in syn and "Split by plan" in syn
+    assert a.sql.ok and "FILTER" in a.sql.sql and "SELECT" in a.sql.sql and len(a.sql.df) == 4
+    assert "[S1][S2]" in a.text and a.rag.cited == ["S1", "S2"]
+
+
+def test_other_metric_questions_get_the_official_definition(demo, metrics):
+    seen = {}
+
+    def llm(purpose, prompt):
+        seen[purpose] = prompt
+        return {"route": {"route": "data"}, "sql_plan": {"sql": "SELECT count(*) AS n FROM customers"}, "sql_answer": {"answer": "x"}}[purpose]
+
+    answer("What was the churn rate in Q3 2026?", *demo, FakeLLM(llm), metrics=metrics)
+    assert "OFFICIAL METRIC DEFINITION" in seen["sql_plan"]
 
 
 # ---------- MCP

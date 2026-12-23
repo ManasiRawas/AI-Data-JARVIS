@@ -39,8 +39,8 @@ class Metric:
             return f"{sign}${abs(v):,.0f}"
         return f"{sign}{abs(v):,.2f}" if self.kind == "ratio" else f"{sign}{abs(v):,.0f}"
 
-    def segments(self, store: DataStore, dims: list[str], start: date, end: date) -> pd.DataFrame:
-        """num (and den) per segment. Two dimensions are combined into one segment label."""
+    def query(self, dims: list[str], start: date, end: date) -> str:
+        """The metric's official SQL. Two dimensions are combined into one segment label."""
         for d in dims:
             if d not in self.dimensions:
                 raise ValueError(f"{self.name} cannot be split by {d}. Available: {', '.join(self.dimensions)}.")
@@ -48,8 +48,11 @@ class Metric:
         if any(c != "'All'" and not SAFE_DIM.match(c) for c in cols):
             raise ValueError("Unsafe dimension expression.")
         expr = " || ' · ' || ".join(cols)
-        q = self.sql.format(dim=expr, start=f"DATE '{start:%Y-%m-%d}'", end=f"DATE '{end:%Y-%m-%d}'")
-        df = store.run(q)[1]                                   # same guard as model-written SQL
+        return self.sql.format(dim=expr, start=f"DATE '{start:%Y-%m-%d}'", end=f"DATE '{end:%Y-%m-%d}'")
+
+    def segments(self, store: DataStore, dims: list[str], start: date, end: date) -> pd.DataFrame:
+        """num (and den) per segment."""
+        df = store.run(self.query(dims, start, end))[1]                                   # same guard as model-written SQL
         if "den" not in df:
             df["den"] = 1.0
         return df.fillna(0).astype({"num": float, "den": float})

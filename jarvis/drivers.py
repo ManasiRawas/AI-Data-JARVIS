@@ -51,6 +51,15 @@ class DriverResult:
         return f"{self.headline()}\nSplit by {self.split_by}:\n{rows}"
 
 
+    def full_facts(self) -> str:
+        """Facts for the best split and for every single dimension, so claims in a document can be checked."""
+        m, parts = self.metric, [self.facts()]
+        for name, t in self.all_splits.items():
+            if name != self.split_by and " × " not in name:
+                parts.append(f"Split by {name}: " + "; ".join(f"{r.segment} {m.show(r.before)} -> {m.show(r.after)}" for r in t.head(6).itertuples()))
+        return "\n".join(parts)
+
+
 def decompose(m: Metric, a: pd.DataFrame, b: pd.DataFrame) -> pd.DataFrame:
     x = a.merge(b, on="seg", how="outer", suffixes=("0", "1")).fillna(0.0)
     if m.kind == "ratio":

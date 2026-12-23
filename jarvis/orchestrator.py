@@ -91,6 +91,19 @@ def route(q: str, has_data: bool, has_docs: bool, llm: BaseLLM | None) -> RouteD
     return d
 
 
+def governed_result(q: str, d: DriverResult) -> SQLResult:
+    """The root-cause table in the same shape as a model-written query, so the app shows its SQL and rows too."""
+    dims = d.split_by.split(" × ")
+    return SQLResult(q, sql=" ".join(d.metric.query(dims, d.after.start, d.after.end).split()), df=d.table.round(4), answer=d.headline(),
+                     key_figure=f"{d.metric.label}, {d.after.label}: {d.metric.show(d.value_after)}",
+                     assumptions=f"Official definition: {d.metric.definition} The query is shown for {d.after.label}; the same one ran for {d.before.label}.")
+
+
+def split_citations(text: str) -> str:
+    """[S1, S3] -> [S1][S3], so every citation is recognised."""
+    return re.sub(r"\[(S\d+(?:\s*,\s*S\d+)+)\]", lambda m: "".join(f"[{x.strip()}]" for x in m[1].split(",")), text)
+
+
 def answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: BaseLLM, history: list[tuple[str, str]] = (),
            metrics: Optional[MetricStore] = None) -> Answer:
     first = len(llm.usage)
@@ -114,21 +127,21 @@ def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: 
             "general")
         return out
     if dec.route in ("data", "both"):
-        out.sql = ask_data(q, store, llm, metrics.prompt(q))
         if metrics and WHY.search(q):
             out.drivers = from_question(q, store, metrics)
+        # an exact calculation beats model-written SQL, so the model is asked for SQL only when there is none
+        out.sql = governed_result(q, out.drivers) if out.drivers else ask_data(q, store, llm, metrics.prompt(q))
     if dec.route in ("docs", "both"):
         out.rag = ask_docs(q, index, llm)
     if dec.route == "data":
         out.text = out.sql.answer if out.sql.ok else out.sql.error
-        if out.drivers:
-            out.text += f"\n\n**What moved it:** {out.drivers.headline()}"
     elif dec.route == "docs":
         out.text = out.rag.answer
     else:
         data_part = out.sql.answer if out.sql.ok else f"(data query failed: {out.sql.error})"
         if out.drivers:
-            data_part += f"\n\nROOT-CAUSE ANALYSIS (JARVIS computed this from the tables, figures are exact. It is NOT in the documents: introduce these figures with \"the data shows\" and never put a [S#] citation on them)\n{out.drivers.facts()}"
+            data_part = ("(JARVIS computed this from the tables, figures are exact. It is NOT in the documents: introduce these figures "
+                         f"with \"the data shows\" and never put a [S#] citation on them)\n{out.drivers.full_facts()}")
         doc_part = "\n".join(f"[{sid}] {c.cite}: {c.text}" for sid, c, _ in out.rag.sources)
         syn = llm.json(
             f"QUESTION\n{q}\n\nDATA FINDINGS (from SQL on the tables)\n{data_part}\n\nDOCUMENT SOURCES\n{doc_part}\n\n"
@@ -136,7 +149,7 @@ def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: 
             "Say clearly where the data confirms or contradicts the documents. Cite documents as [S#].",
             Synthesis, "synthesis",
             "You are JARVIS, a senior analyst. Never invent numbers: use only the data findings and the sources.")
-        out.text = syn.answer
+        out.text = split_citations(syn.answer)
         # the sources panel must list exactly what the final text cites
         valid = {sid for sid, _, _ in out.rag.sources}
         cited = [c for c in dict.fromkeys(re.findall(r"\[(S\d+)\]", out.text)) if c in valid]

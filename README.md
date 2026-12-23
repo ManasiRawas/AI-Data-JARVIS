@@ -20,7 +20,7 @@
 | **RAG with citations** | PDFs, DOCX, TXT and Markdown are split into page-aware chunks. **Hybrid retrieval** combines BM25 (with stemming) and vector search (Gemini embeddings in a FAISS index), fused with **Reciprocal Rank Fusion**. Answers must cite sources: invented citation ids are dropped, and uncited answers are refused. Retrieved text is wrapped as data, a basic prompt-injection defence. |
 | **Follow-up questions** | "What about Europe?" is rewritten into a full question from the last three turns, before routing. SQL, retrieval and caching then work on a standalone question. The app shows how the question was understood. A model call is spent only when a question looks like a follow-up. |
 | **Governed metrics** | Official definitions live in `data/demo/metrics.yaml`. When a question names a metric, its definition goes into the SQL prompt, so "churn rate" means the same thing in every answer. |
-| **Root-cause analysis** | "Why did churn rise in Q3?" triggers an exact split of the change by every dimension and pair of dimensions, with rate and mix effects separated for ratios. It is arithmetic, so the parts add up to the real change. The documents then supply the reason. Works without an AI key. |
+| **Root-cause analysis** | "Why did churn rise in Q3?" triggers an exact split of the change by every dimension and pair of dimensions, with rate and mix effects separated for ratios. It is arithmetic, so the parts add up to the real change, and the model is not asked for SQL. The documents then supply the reason. Works without an AI key. |
 | **MCP server** | `python -m jarvis.mcp_server` exposes five read-only tools to Claude Desktop, Cursor and other MCP clients, behind the same SQL guard. |
 | **Router** | Sends each question to SQL, documents, both, or a general reply, and never to a source that isn't loaded. "Both" answers take the numbers from the data and the reasons from the documents, and say where they agree or conflict. |
 | **Auto insights** | Works on any table with no AI key: data-quality score, missing values, duplicates, outliers, skew, correlations, automatic charts, an AI executive summary and a **PDF report**. |
@@ -98,7 +98,7 @@ Install with `pip install -r requirements-mcp.txt`, and set `command` to the Pyt
 pip install -r requirements-dev.txt
 export GEMINI_API_KEY=...          # free key from aistudio.google.com (optional: without it, profiling and search still work)
 streamlit run app.py
-pytest -q                          # 58 tests, including the UI; uses a scripted LLM, no key needed
+pytest -q                          # 59 tests, including the UI; uses a scripted LLM, no key needed
 python -m jarvis.eval.run          # full evaluation (or --offline for retrieval only)
 ```
 
