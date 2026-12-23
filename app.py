@@ -12,11 +12,15 @@ import time
 from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from jarvis.datastore import DataStore, read_table
 from jarvis.documents import DocIndex
+from jarvis.drivers import explain
 from jarvis.llm import GeminiLLM, LLMUnavailable
+from jarvis.memory import is_follow_up
+from jarvis.metrics import MetricStore, month, quarter
 from jarvis.orchestrator import answer
 from jarvis.profiling import auto_charts, profile
 from jarvis.report import chart_for, pdf_report
@@ -57,6 +61,11 @@ def demo_tables() -> dict[str, pd.DataFrame]:
 def demo_index(use_ai: bool) -> DocIndex:
     llm = get_llm() if use_ai else None
     return DocIndex.from_files([(p.name, p.read_bytes()) for p in sorted((ROOT / "docs" / "demo").glob("*.pdf"))], llm)
+
+
+@st.cache_resource(show_spinner=False)
+def demo_metrics() -> MetricStore:
+    return MetricStore.load(ROOT / "data" / "demo" / "metrics.yaml")
 
 
 @st.cache_resource(show_spinner=False)
@@ -113,6 +122,7 @@ with st.sidebar:
             ss.ws, ss.store, ss.index = "empty", DataStore(), DocIndex([])
     store: DataStore = ss.store
     index: DocIndex = ss.index
+    metrics = demo_metrics() if ss.ws == "demo" else MetricStore()
     st.markdown(f"**Loaded:** {len(store.tables)} table(s), {len({c.source for c in index.chunks})} document(s)")
     for n, df in store.tables.items():
         st.caption(f"• `{n}` · {len(df):,} rows × {df.shape[1]} cols")
@@ -126,8 +136,20 @@ with st.sidebar:
     st.markdown(f"[💻 Code on GitHub]({GH}) · [🔗 LinkedIn](https://linkedin.com/in/manasi-rawas-analytics)")
     st.caption("Built by Manasi Rawas")
 
-tab_ask, tab_ins, tab_search, tab_quality, tab_about = st.tabs(
-    ["💬 Ask JARVIS", "📊 Auto insights", "🔎 Document search", "✅ Quality", "ℹ️ How it works"])
+tab_ask, tab_why, tab_ins, tab_search, tab_quality, tab_about = st.tabs(
+    ["💬 Ask JARVIS", "🎯 Root cause", "📊 Auto insights", "🔎 Document search", "✅ Quality", "ℹ️ How it works"])
+
+
+def driver_chart(d, height: int = 320):
+    t = d.table.head(8).iloc[::-1]
+    good = (t.contribution > 0) == (d.metric.better == "up")
+    fig = go.Figure(go.Bar(x=t.contribution, y=t.segment, orientation="h", width=0.6, marker_color=["#008a17" if g else "#c8322f" for g in good],
+                           text=[d.metric.show(v, True) for v in t.contribution], textposition="outside", cliponaxis=False,
+                           customdata=[[d.metric.show(a), d.metric.show(b)] for a, b in zip(t.before, t.after)],
+                           hovertemplate="%{y}: %{customdata[0]} → %{customdata[1]}<extra></extra>"))
+    fig.update_layout(title=f"What moved {d.metric.label.lower()}, by {d.split_by}", template="plotly_white", height=height, margin=dict(l=10, r=70, t=50, b=10))
+    fig.update_xaxes(visible=False)
+    return fig
 
 
 # ---------------- ask ----------------
@@ -135,7 +157,11 @@ def render_answer(a, elapsed: float | None = None):
     badge = {"data": "📊 Data", "docs": "📄 Documents", "both": "📊+📄 Data and documents", "general": "💬 General"}[a.route]
     st.markdown(f'<span class="badge b-{a.route}">{badge}</span><span style="color:#64748b;font-size:.8rem">{a.reason}'
                 f'{f" · {elapsed:.1f}s" if elapsed else ""}</span>', unsafe_allow_html=True)
+    if a.asked:
+        st.caption(f"Understood as: {a.question}")
     st.markdown(a.text)
+    if a.drivers:
+        st.plotly_chart(driver_chart(a.drivers), width="stretch", key=f"d{id(a)}{time.time()}")
     if a.sql and a.sql.ok:
         if a.sql.key_figure:
             st.metric("Key figure", a.sql.key_figure)
@@ -154,6 +180,11 @@ def render_answer(a, elapsed: float | None = None):
             for sid, c in a.rag.citations:
                 st.markdown(f'<div class="src"><b>[{sid}] {c.source}, page {c.page}</b><br>{c.text[:420]}…</div>',
                             unsafe_allow_html=True)
+    if a.trace:
+        tok = sum(c.input_tokens + c.output_tokens for c in a.trace)
+        with st.expander(f"Steps · {len(a.trace)} model calls · {tok:,} tokens"):
+            st.dataframe(pd.DataFrame([{"step": c.purpose, "model": c.model, "seconds": round(c.seconds, 2), "tokens in": c.input_tokens, "tokens out": c.output_tokens, "ok": c.ok}
+                                       for c in a.trace]), hide_index=True, width="stretch")
 
 
 with tab_ask:
@@ -192,12 +223,15 @@ with tab_ask:
                 st.warning(f"You've reached the {MAX_QUESTIONS}-question limit for this session (it keeps the free demo "
                            "available for everyone). Refresh the page to start a new session.")
             else:
-                key = (ss.ws, q.strip().lower()) if ss.ws == "demo" else None
+                turns = [(ss.messages[i]["content"], ss.messages[i + 1]["answer"].text) for i in range(len(ss.messages) - 2)
+                         if ss.messages[i]["role"] == "user" and ss.messages[i + 1]["role"] == "assistant"]
+                # a follow-up means something different in every conversation, so it is never cached
+                key = (ss.ws, q.strip().lower()) if ss.ws == "demo" and not (turns and is_follow_up(q)) else None
                 cache = answer_cache()
                 with st.spinner("Thinking: routing, querying, retrieving…"):
                     t0 = time.time()
                     try:
-                        a = cache[key] if key in cache else answer(q, store, index, llm)
+                        a = cache[key] if key in cache else answer(q, store, index, llm, turns, metrics)
                     except LLMUnavailable as e:
                         a = None
                         st.error(f"{e} Please try again in a minute.")
@@ -211,6 +245,32 @@ with tab_ask:
     if ss.messages and st.button("Clear conversation"):
         ss.messages = []
         st.rerun()
+
+# ---------------- root cause ----------------
+with tab_why:
+    if not metrics:
+        st.info("Root-cause analysis needs governed metrics. The demo workspace has four, defined in `data/demo/metrics.yaml`.")
+    else:
+        st.markdown("Pick a metric and two periods. JARVIS tries every split and pair of splits and shows the one that isolates the change best. "
+                    "This is arithmetic, not AI, so the parts always add up to the real change.")
+        options = [quarter(y, k) for y in (2025, 2026) for k in (1, 2, 3, 4) if (y, k) < (2026, 4)] + [month(2026, k) for k in range(1, 12)]
+        c1, c2, c3 = st.columns(3)
+        name = c1.selectbox("Metric", list(metrics.metrics), format_func=lambda k: metrics.metrics[k].label)
+        before = c2.selectbox("From", options, index=5, format_func=lambda p: p.label)
+        after = c3.selectbox("To", options, index=6, format_func=lambda p: p.label)
+        st.caption(f"Definition: {metrics.metrics[name].definition}")
+        try:
+            d = explain(store, metrics.metrics[name], before, after)
+        except ValueError as e:
+            st.warning(str(e))
+        else:
+            st.success(d.headline().replace("$", "\\$"))
+            st.plotly_chart(driver_chart(d, 380), width="stretch", key="why_chart")
+            split = st.selectbox("See another split", list(d.all_splits), index=list(d.all_splits).index(d.split_by))
+            st.dataframe(d.all_splits[split].round(4), hide_index=True, width="stretch",
+                         column_config={k: st.column_config.NumberColumn(format="percent") for k in ("share_of_base", "share_of_change")})
+            st.caption("For rates, the contribution is a rate effect (the segment itself changed) plus a mix effect (its share of the total changed). "
+                       "This shows where the change happened. Ask JARVIS why, and it adds the reasons from the documents.")
 
 # ---------------- auto insights ----------------
 with tab_ins:
@@ -289,12 +349,12 @@ with tab_quality:
         r = res["retrieval"]
         st.markdown(f"**Retrieval** · {r['questions']} questions with a known answer page · embeddings: `{r['embeddings']}`")
         st.dataframe(pd.DataFrame(r["methods"]).T.rename_axis("method").reset_index(), hide_index=True, width="stretch")
-        for k, label in (("sql", "Text-to-SQL cases"), ("rag", "RAG cases"), ("routing", "Routing cases")):
+        for k, label in (("sql", "Text-to-SQL cases"), ("rag", "RAG cases"), ("routing", "Routing cases"), ("follow_ups", "Follow-up cases")):
             if k in res:
                 with st.expander(label):
                     st.dataframe(pd.DataFrame(res[k]["cases"]), hide_index=True, width="stretch")
         st.caption("Golden set: 15 SQL questions with reference queries, 19 document questions (3 deliberately unanswerable), "
-                   "9 routing questions. See `jarvis/eval/`.")
+                   "9 routing questions, 6 follow-ups. See `jarvis/eval/`.")
 
 # ---------------- about ----------------
 with tab_about:
@@ -304,11 +364,16 @@ digraph { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef2f
  s [label="Text-to-SQL agent\\nschema-aware prompt\\nSQL guard + self-correction"]; d [label="DuckDB\\n(read-only)"];
  h [label="Hybrid retrieval\\nBM25 + vectors (FAISS)\\nRRF fusion"]; g [label="Grounded answer\\ncitations validated"];
  y [label="Synthesis\\nnumbers from data,\\nreasons from docs"]; a [label="Answer + chart\\n+ SQL + sources"];
- q -> r; r -> s -> d -> y; r -> h -> g -> y; y -> a }""")
+ m [label="Follow-up\\nrewriter"]; k [label="Governed metrics\\n(YAML)"]; c [label="Root-cause\\nanalysis"];
+ q -> m -> r; k -> s; k -> c; r -> c -> y; r -> s -> d -> y; r -> h -> g -> y; y -> a }""")
     st.markdown("""
 **What's inside**
 - **Text-to-SQL agent:** the model sees the schema (types, example values, ranges) and returns structured output: SQL, a chart and its assumptions. Every query passes a **SQL guard** (one read-only SELECT, known tables only, no file or system functions, row limit). DuckDB external access is also disabled. Failed queries are sent back to the model with the error for **self-correction**.
 - **RAG with citations:** page-aware chunking; **hybrid retrieval** (BM25 with stemming + Gemini embeddings in a FAISS index, fused with Reciprocal Rank Fusion). Answers must cite sources; invented citations are dropped, and uncited answers are refused.
+- **Follow-up memory:** "what about Europe?" is rewritten into a full question from the last three turns before anything else runs. The app shows how it was understood.
+- **Governed metrics:** official definitions live in one YAML file. They go into the SQL prompt when a question names the metric, so "churn rate" always means the same thing.
+- **Root-cause analysis:** splits a change into exact segment contributions (rate and mix effects for ratios). Computed in SQL and pandas, not by the model.
+- **MCP server:** the same tools work inside Claude Desktop, Cursor and other MCP clients: `python -m jarvis.mcp_server`.
 - **Router:** sends each question to SQL, documents or both, and never to a source that isn't loaded.
 - **Evaluation:** a golden set measures text-to-SQL execution accuracy, retrieval hit@k/MRR, answer and citation accuracy, correct refusals and routing. It runs in CI.
 - **Auto insights:** works on any table, with no AI key needed: quality score, outliers, skew, correlations, charts and a PDF report.

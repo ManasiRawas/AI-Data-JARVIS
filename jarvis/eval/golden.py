@@ -75,3 +75,13 @@ ROUTE_CASES = [
     ("Is APAC support meeting the resolution targets in the handbook?", "both"),
     ("Hi, what can you do?", "general"),
 ]
+
+# Follow-ups: (previous question, previous answer, follow-up, words the rewritten question must contain)
+FOLLOW_UP_CASES = [
+    ("How many customers churned in Q3 2026?", "84 customers churned.", "What about Q2?", ["churn", "q2"]),
+    ("What was MRR in September 2026?", "MRR was $4.0M.", "And in August?", ["mrr", "august"]),
+    ("What is the average CSAT by region?", "APAC is lowest.", "Now split it by category", ["csat", "categor"]),
+    ("What is the refund policy?", "Refunds within 14 days.", "Does that apply to annual plans?", ["refund", "annual"]),
+    ("How many active customers are on each plan?", "Starter has the most.", "Only for Europe", ["plan", "europe"]),
+    ("What is the resolution target for P1 tickets?", "8 hours.", "Are we meeting it in APAC?", ["p1", "apac"]),
+]

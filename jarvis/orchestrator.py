@@ -6,6 +6,9 @@ the data answer and the document answer into one explanation.
   docs    -> RAG over the loaded documents          ("What is our refund policy?")
   both    -> both, then a synthesis step            ("Why did churn rise in Q3, and does the data back it up?")
   general -> short reply without tools (greetings, "what can you do?")
+
+Before routing, a follow-up is rewritten into a standalone question (memory.py). When a "why" question names a
+governed metric and a period, the root-cause analysis (drivers.py) adds which segments moved it.
 """
 from __future__ import annotations
 
@@ -17,7 +20,10 @@ from pydantic import BaseModel, Field
 
 from .datastore import DataStore
 from .documents import DocIndex
-from .llm import BaseLLM
+from .drivers import DriverResult, from_question
+from .llm import BaseLLM, Call
+from .memory import standalone
+from .metrics import MetricStore
 from .rag_agent import RAGResult, ask_docs
 from .sql_agent import SQLResult, ask_data
 
@@ -41,7 +47,9 @@ class Answer:
     text: str = ""
     sql: Optional[SQLResult] = None
     rag: Optional[RAGResult] = None
-    extras: dict = field(default_factory=dict)
+    drivers: Optional[DriverResult] = None
+    asked: str = ""                                    # what the user typed, if it was rewritten
+    trace: list[Call] = field(default_factory=list)    # model calls behind this answer
 
 
 ROUTER_SYSTEM = """Classify the user's question for a data assistant.
@@ -54,7 +62,7 @@ DOC_WORDS = re.compile(r"\b(policy|policies|refund|definition|define|defined|han
                        r"procedure|process|who (handles|owns)|escalat|rule|allowed|security|retention|gdpr|playbook)\b", re.I)
 DATA_WORDS = re.compile(r"\b(how many|count|number of|total|sum|average|avg|mean|median|trend|by (month|quarter|region|plan)|"
                         r"top \d*|highest|lowest|rate|revenue|mrr|per |compare|growth|share)\b", re.I)
-WHY = re.compile(r"\b(why|explain|cause|driver|reason|confirm|back (it|this) up)\b", re.I)
+WHY = re.compile(r"\b(why|explain|causes?|caused|drivers?|driving|drove|reasons?|confirm|back (it|this) up)\b", re.I)
 
 
 def heuristic_route(q: str, has_data: bool, has_docs: bool) -> Route:
@@ -83,7 +91,17 @@ def route(q: str, has_data: bool, has_docs: bool, llm: BaseLLM | None) -> RouteD
     return d
 
 
-def answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: BaseLLM) -> Answer:
+def answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: BaseLLM, history: list[tuple[str, str]] = (),
+           metrics: Optional[MetricStore] = None) -> Answer:
+    first = len(llm.usage)
+    full = standalone(q, list(history), llm)
+    out = _answer(full, store, index, llm, metrics or MetricStore())
+    out.asked = q if full != q else ""
+    out.trace = llm.usage[first:]
+    return out
+
+
+def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: BaseLLM, metrics: MetricStore) -> Answer:
     has_data = bool(store and store.tables)
     has_docs = bool(index and index.chunks)
     dec = route(q, has_data, has_docs, llm)
@@ -96,15 +114,21 @@ def answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: B
             "general")
         return out
     if dec.route in ("data", "both"):
-        out.sql = ask_data(q, store, llm)
+        out.sql = ask_data(q, store, llm, metrics.prompt(q))
+        if metrics and WHY.search(q):
+            out.drivers = from_question(q, store, metrics)
     if dec.route in ("docs", "both"):
         out.rag = ask_docs(q, index, llm)
     if dec.route == "data":
         out.text = out.sql.answer if out.sql.ok else out.sql.error
+        if out.drivers:
+            out.text += f"\n\n**What moved it:** {out.drivers.headline()}"
     elif dec.route == "docs":
         out.text = out.rag.answer
     else:
         data_part = out.sql.answer if out.sql.ok else f"(data query failed: {out.sql.error})"
+        if out.drivers:
+            data_part += f"\n\nROOT-CAUSE ANALYSIS (computed, figures are exact)\n{out.drivers.facts()}"
         doc_part = "\n".join(f"[{sid}] {c.cite}: {c.text}" for sid, c, _ in out.rag.sources)
         syn = llm.json(
             f"QUESTION\n{q}\n\nDATA FINDINGS (from SQL on the tables)\n{data_part}\n\nDOCUMENT SOURCES\n{doc_part}\n\n"

@@ -15,3 +15,4 @@ python-docx>=1.1
 openpyxl>=3.1
 pyarrow>=16
 reportlab>=4.2
+pyyaml>=6

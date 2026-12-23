@@ -67,8 +67,8 @@ class SQLResult:
         return not self.error
 
 
-def plan_prompt(question: str, schema: str, history: list[dict]) -> str:
-    p = f"SCHEMA\n{schema}\n\nQUESTION\n{question}\n"
+def plan_prompt(question: str, schema: str, history: list[dict], definition: str = "") -> str:
+    p = f"SCHEMA\n{schema}\n\n" + (f"{definition}\n" if definition else "") + f"QUESTION\n{question}\n"
     for h in history:
         p += f"\nYOUR PREVIOUS SQL\n{h['sql']}\nIT FAILED WITH\n{h['error']}\nWrite a corrected query.\n"
     return p
@@ -82,11 +82,11 @@ def answer_prompt(question: str, sql: str, df: pd.DataFrame, assumptions: str) -
             "nicely). If the result is empty, say no matching data was found.")
 
 
-def ask_data(question: str, store: DataStore, llm: BaseLLM) -> SQLResult:
+def ask_data(question: str, store: DataStore, llm: BaseLLM, definition: str = "") -> SQLResult:
     res = SQLResult(question)
     history: list[dict] = []
     for _ in range(MAX_FIXES + 1):
-        plan = llm.json(plan_prompt(question, store.schema_prompt(), history), SQLPlan, "sql_plan", SYSTEM)
+        plan = llm.json(plan_prompt(question, store.schema_prompt(), history, definition), SQLPlan, "sql_plan", SYSTEM)
         try:
             safe_sql, df = store.run(plan.sql)
         except (UnsafeSQL, Exception) as e:  # noqa: BLE001 - DuckDB errors are fed back to the model

@@ -1,0 +1,51 @@
+# Governed metrics: one definition each, taken from the Metrics Handbook.
+# kind: total  -> change is split by adding up segments
+#       ratio  -> change is split into "rate" (segments got better or worse) and "mix" (the blend of segments shifted)
+# Each query returns seg, num (and den for ratios). {dim} is one of the listed dimensions, {start} and {end} are dates.
+metrics:
+  churn_rate:
+    label: Customer churn rate
+    synonyms: [churn, churned, churn rate, logo churn, attrition]
+    kind: ratio
+    format: percent
+    better: down
+    definition: >-
+      Customers whose churn_date falls in the period, divided by customers active at the start of the period
+      (signed up before it and not yet churned).
+    dimensions: {plan: plan, region: region, industry: industry}
+    sql: >-
+      SELECT {dim} AS seg, COUNT(*) FILTER (WHERE churn_date <= {end}) AS num, COUNT(*) AS den FROM customers
+      WHERE signup_date < {start} AND (churn_date IS NULL OR churn_date >= {start}) GROUP BY 1
+  revenue:
+    label: Invoiced revenue
+    synonyms: [revenue, sales, invoiced, turnover, income]
+    kind: total
+    format: money
+    better: up
+    definition: Sum of invoices.amount_usd for invoice months in the period.
+    dimensions: {plan: i.plan, region: c.region, industry: c.industry}
+    sql: >-
+      SELECT {dim} AS seg, SUM(i.amount_usd) AS num FROM invoices i JOIN customers c USING (customer_id)
+      WHERE i.invoice_month BETWEEN {start} AND {end} GROUP BY 1
+  support_tickets:
+    label: Support tickets
+    synonyms: [tickets, ticket volume, support load, support volume]
+    kind: total
+    format: number
+    better: down
+    definition: Number of support tickets created in the period.
+    dimensions: {category: t.category, region: c.region, plan: c.plan, priority: t.priority}
+    sql: >-
+      SELECT {dim} AS seg, COUNT(*) AS num FROM support_tickets t JOIN customers c USING (customer_id)
+      WHERE t.created_date BETWEEN {start} AND {end} GROUP BY 1
+  csat:
+    label: Average CSAT
+    synonyms: [csat, satisfaction, customer satisfaction]
+    kind: ratio
+    format: number
+    better: up
+    definition: Average customer satisfaction score (1 to 5) of tickets created in the period.
+    dimensions: {region: c.region, category: t.category, plan: c.plan, priority: t.priority}
+    sql: >-
+      SELECT {dim} AS seg, SUM(t.csat) AS num, COUNT(t.csat) AS den FROM support_tickets t JOIN customers c USING (customer_id)
+      WHERE t.created_date BETWEEN {start} AND {end} GROUP BY 1

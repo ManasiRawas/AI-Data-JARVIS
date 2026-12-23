@@ -21,7 +21,7 @@ import pandas as pd
 
 from ..datastore import DataStore
 from ..documents import DocIndex
-from .golden import RAG_CASES, ROUTE_CASES, SQL_CASES
+from .golden import FOLLOW_UP_CASES, RAG_CASES, ROUTE_CASES, SQL_CASES
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = Path(__file__).with_name("results.json")
@@ -83,14 +83,17 @@ def norm(s: str) -> str:
 
 
 def eval_full(store, index, llm) -> dict:
+    from ..memory import standalone
+    from ..metrics import MetricStore
     from ..orchestrator import route
     from ..rag_agent import ask_docs
     from ..sql_agent import ask_data
 
+    metrics = MetricStore.load(ROOT / "data" / "demo" / "metrics.yaml")
     sql_rows = []
     for q, ref in SQL_CASES:
         _, ref_df = store.run(ref)
-        r = ask_data(q, store, llm)
+        r = ask_data(q, store, llm, metrics.prompt(q))
         ok = r.ok and results_match(r.df, ref_df)
         sql_rows.append({"question": q, "correct": ok, "attempts": len(r.attempts), "sql": r.sql or r.error})
     rag_rows = []
@@ -107,6 +110,10 @@ def eval_full(store, index, llm) -> dict:
     for q, expected in ROUTE_CASES:
         got = route(q, True, True, llm).route
         route_rows.append({"question": q, "expected": expected, "got": got, "correct": got == expected})
+    follow_rows = []
+    for prev, prev_answer, q, words in FOLLOW_UP_CASES:
+        got = standalone(q, [(prev, prev_answer)], llm)
+        follow_rows.append({"after": prev, "follow_up": q, "rewritten": got, "correct": all(w in got.lower() for w in words)})
     ans = [r for r in rag_rows if r["type"] == "answerable"]
     una = [r for r in rag_rows if r["type"] == "unanswerable"]
     calls = [c for c in llm.usage if c.ok]
@@ -118,6 +125,7 @@ def eval_full(store, index, llm) -> dict:
                 "citation_accuracy": round(sum(r["citation_correct"] for r in ans) / len(ans), 3),
                 "refusal_accuracy": round(sum(r["correct"] for r in una) / len(una), 3), "cases": rag_rows},
         "routing": {"accuracy": round(sum(r["correct"] for r in route_rows) / len(route_rows), 3), "cases": route_rows},
+        "follow_ups": {"accuracy": round(sum(r["correct"] for r in follow_rows) / len(follow_rows), 3), "cases": follow_rows},
         "cost": {"llm_calls": len(calls), "median_latency_s": round(statistics.median(c.seconds for c in calls), 2) if calls else None,
                  "input_tokens": sum(c.input_tokens for c in calls), "output_tokens": sum(c.output_tokens for c in calls)},
     }
@@ -142,14 +150,14 @@ def main() -> None:
     if llm:
         res.update(eval_full(store, index, llm))
     else:  # keep the last full run's LLM metrics, refresh retrieval
-        res.update({k: v for k, v in prev.items() if k in ("sql", "rag", "routing", "cost", "model", "generated_at_full")})
+        res.update({k: v for k, v in prev.items() if k in ("sql", "rag", "routing", "follow_ups", "cost", "model", "generated_at_full")})
         res["generated_at_full"] = prev.get("generated_at_full")
     if llm:
         res["generated_at_full"] = res["generated_at"]
     res["runtime_s"] = round(time.time() - t0, 1)
     RESULTS.write_text(json.dumps(res, indent=2, default=str))
-    print(json.dumps({k: v for k, v in res.items() if k not in ("sql", "rag", "routing")}, indent=2, default=str))
-    for k in ("sql", "rag", "routing"):
+    print(json.dumps({k: v for k, v in res.items() if k not in ("sql", "rag", "routing", "follow_ups")}, indent=2, default=str))
+    for k in ("sql", "rag", "routing", "follow_ups"):
         if k in res:
             print(k, {m: v for m, v in res[k].items() if m != "cases"})
 
