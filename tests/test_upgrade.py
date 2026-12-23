@@ -107,6 +107,7 @@ def test_answer_uses_definition_and_root_cause(demo, metrics):
 
     a = answer("Why did churn rise in Q3 2026?", *demo, FakeLLM(llm), metrics=metrics)
     assert "OFFICIAL METRIC DEFINITION" in seen["sql_plan"] and "ROOT-CAUSE ANALYSIS" in seen["synthesis"] and "APAC" in seen["synthesis"]
+    assert "NOT in the documents" in seen["synthesis"]          # computed figures must not be credited to a report
     assert a.drivers.split_by == "region" and [c.purpose for c in a.trace] == ["route", "sql_plan", "sql_answer", "rag_answer", "synthesis"]
 
 

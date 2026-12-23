@@ -128,7 +128,7 @@ def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: 
     else:
         data_part = out.sql.answer if out.sql.ok else f"(data query failed: {out.sql.error})"
         if out.drivers:
-            data_part += f"\n\nROOT-CAUSE ANALYSIS (computed, figures are exact)\n{out.drivers.facts()}"
+            data_part += f"\n\nROOT-CAUSE ANALYSIS (JARVIS computed this from the tables, figures are exact. It is NOT in the documents: introduce these figures with \"the data shows\" and never put a [S#] citation on them)\n{out.drivers.facts()}"
         doc_part = "\n".join(f"[{sid}] {c.cite}: {c.text}" for sid, c, _ in out.rag.sources)
         syn = llm.json(
             f"QUESTION\n{q}\n\nDATA FINDINGS (from SQL on the tables)\n{data_part}\n\nDOCUMENT SOURCES\n{doc_part}\n\n"
