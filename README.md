@@ -78,7 +78,7 @@ Model-written SQL must be one read-only `SELECT` on known tables, with no file o
 ```bash
 pip install -r requirements-dev.txt
 streamlit run app.py            # set GEMINI_API_KEY for the AI part (optional)
-pytest -q                       # 77 tests, no key needed
+pytest -q                       # 84 tests, no key needed
 python -m jarvis.mcp_server     # the company tools inside Claude Desktop, Cursor and other MCP clients
 ```
 

@@ -13,8 +13,13 @@ from pydantic import BaseModel, Field
 from .llm import BaseLLM
 
 TURNS = 3
-POINTS_BACK = re.compile(r"\b(it|its|that|those|these|this|them|they|same|instead|again|previous|above|former|latter|there)\b"
-                         r"|^(and|but|or|so|also|what about|how about|why|now|only|just|split|break|by|show me|compare)\b", re.I)
+# "those at startups" and "customers that churned" explain themselves; "those" or "that" alone point back
+POINTS_BACK = re.compile(r"\b(it|its|them|they|same|instead|again|previous|above|former|latter)\b(?!\s+\d)"
+                         r"|\b(those|these|this)\b(?!\s+(at|with|in|from|who|which|of|have|has|had|are|is|was|were|do|did|month|quarter|year|week)\b)"
+                         r"|^that\b|\b(is|was|does|did|do|of|by|for|about|to|on|with)\s+that\b|\bthat\W*$"
+                         r"|^(and|but|or|so|also|what about|how about|now|only|just|split|break|by)\b", re.I)
+SHORT = re.compile(r"^(why|show me|compare)\b", re.I)
+SELF_CONTAINED = 12  # words
 
 SYSTEM = """You rewrite follow-up questions so they can be understood alone.
 - Keep the user's meaning. Fill in only what the conversation makes clear: metric, period, segment, document.
@@ -26,8 +31,16 @@ class Standalone(BaseModel):
     question: str = Field(description="The complete, self-contained question")
 
 
+def points_back(q: str) -> bool:
+    """The question leans on something said before."""
+    q = q.strip()
+    if len(q.split()) >= SELF_CONTAINED:  # long questions carry their own subject; only an opening such as "and" counts
+        return bool(re.match(r"(and|but|also|what about|how about|now|instead)\b", q, re.I))
+    return bool(POINTS_BACK.search(q))
+
+
 def is_follow_up(q: str) -> bool:
-    return len(q.split()) <= 5 or bool(POINTS_BACK.search(q.strip()))
+    return len(q.split()) <= 5 or points_back(q) or (len(q.split()) <= 7 and bool(SHORT.match(q.strip())))
 
 
 def standalone(q: str, history: list[tuple[str, str]], llm: BaseLLM) -> str:

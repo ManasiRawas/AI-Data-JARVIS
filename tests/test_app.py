@@ -69,6 +69,15 @@ def test_questions_answered_without_ai():
     assert "biggest differences" in ask(at, "What drives people to change jobs?")
 
 
+def test_short_but_complete_question_is_not_a_follow_up():
+    def no_ai(*a):
+        raise AssertionError("AI should not be needed")
+
+    at = start(view="Ask", llm=FakeLLM(no_ai))
+    ask(at, "Average training hours by education level")
+    assert "average experience by gender" in ask(at, "Average experience by gender")
+
+
 def test_company_questions_survive_an_ai_outage():
     def down(purpose, prompt):
         raise LLMUnavailable("busy")

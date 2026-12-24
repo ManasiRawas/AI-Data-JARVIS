@@ -26,7 +26,10 @@ def metrics():
 
 # ---------- follow-ups
 @pytest.mark.parametrize("q,expected", [("What about Europe?", True), ("and by plan?", True), ("Why is that?", True), ("Split it by region", True),
-                                        ("How many customers churned in Q3 2026 per plan?", False), ("What is the refund policy for annual plans?", False)])
+                                        ("How many customers churned in Q3 2026 per plan?", False), ("What is the refund policy for annual plans?", False),
+                                        ("Does that apply to annual plans?", True), ("Are we meeting it in APAC?", True), ("Now split it by category", True), ("Only for Europe", True),
+                                        ("Among STEM graduates, compare the typical experience of those at funded startups with the public sector", False),
+                                        ("How many customers that churned were on the Starter plan?", False)])
 def test_follow_up_detection(q, expected):
     assert is_follow_up(q) is expected
 

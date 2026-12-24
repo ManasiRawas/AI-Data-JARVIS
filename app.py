@@ -28,7 +28,7 @@ from jarvis.documents import DocIndex
 from jarvis.drivers import explain, from_question
 from jarvis.findings import analyse, breakdown, date_columns, focus_for, focus_options, groups, guess_focus, month_series, num
 from jarvis.llm import GeminiLLM, LLMUnavailable
-from jarvis.memory import is_follow_up
+from jarvis.memory import is_follow_up, points_back
 from jarvis.metrics import MetricStore, month, quarter
 from jarvis.orchestrator import answer
 from jarvis.predict import train
@@ -471,12 +471,15 @@ def respond(q: str, store: DataStore, own: DataStore, messages: list) -> dict:
     """Read the question from the table itself when that is enough; bring in AI only when it is not."""
     company = source == COMPANY
     turns = [(messages[i]["content"], messages[i + 1]["said"]) for i in range(len(messages) - 1) if messages[i]["role"] == "user" and messages[i + 1]["role"] == "assistant" and messages[i + 1].get("said")]
-    follow = bool(turns and is_follow_up(q))
     if focus and not company and re.search(r"\b(why|driv\w+|affect\w*|influenc\w*|factors?|matters?|explains?|causes?|reasons?)\b", q.lower()):
         top = [f for f in an.findings if f.kind in ("driver", "pocket", "trend")][:3]
         if top:
             return {"role": "assistant", "kind": "drivers", "findings": top, "said": " ".join(f.title for f in top)}
-    local = None if follow else read(q, df, own, table_name, focus, info.get("aliases"), raw)
+    local = read(q, df, own, table_name, focus, info.get("aliases"), raw)
+    understood = local is not None and not local.unused and not points_back(q)
+    follow = bool(turns) and (points_back(q) or (is_follow_up(q) and not understood))  # a short question can still be complete
+    if follow:
+        local = None
     if local and not local.unused and not company:
         return {"role": "assistant", "kind": "local", "r": local, "said": local.text}
     problem = ""
