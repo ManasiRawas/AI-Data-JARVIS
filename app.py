@@ -1,70 +1,96 @@
 """
-JARVIS - AI Data Analyst
-Ask questions about your data (text-to-SQL) and your documents (RAG with citations).
+JARVIS: a data analyst's assistant.
+
+Load a table and it checks it, cleans it, finds what matters, answers questions,
+tests whether an outcome can be predicted and hands over the work as files.
 
     streamlit run app.py
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from jarvis.datastore import DataStore, read_table
+from jarvis import handover, ui
+from jarvis.ask_local import read
+from jarvis.cleaning import column_status, is_id, is_number, review, script
+from jarvis.datastore import DataStore, clean_name, read_table
 from jarvis.documents import DocIndex
-from jarvis.drivers import explain
+from jarvis.drivers import explain, from_question
+from jarvis.findings import analyse, breakdown, date_columns, focus_for, focus_options, groups, guess_focus, month_series, num
 from jarvis.llm import GeminiLLM, LLMUnavailable
 from jarvis.memory import is_follow_up
 from jarvis.metrics import MetricStore, month, quarter
 from jarvis.orchestrator import answer
-from jarvis.profiling import auto_charts, profile
-from jarvis.report import chart_for, pdf_report
+from jarvis.predict import train
+from jarvis.report import chart_for
 
 ROOT = Path(__file__).parent
 MAX_QUESTIONS = 30
+MAX_UPLOAD_ROWS = 300_000
 GH = "https://github.com/ManasiRawas/AI-Data-JARVIS"
 
-st.set_page_config(page_title="JARVIS · AI Data Analyst", page_icon="🤖", layout="wide")
+SAMPLES = {
+    "Data scientists changing jobs (HR)": {
+        "file": "hr_job_change.csv", "title": "Who is looking to change jobs", "call": "the HR data", "focus": "target", "phrase": "are looking to change jobs", "noun": "people",
+        "source": "Data: HR Analytics, Job Change of Data Scientists (Kaggle, public domain).",
+        "aliases": {"looking to change jobs": "target", "change jobs": "target", "job change": "target", "changing jobs": "target", "new job": "target", "looking": "target", "leave": "target", "leaving": "target"},
+        "ask": ["Which company size has the highest share looking to change jobs?", "Average training hours by education level", "How many people have more than 10 years experience?", "What drives people to change jobs?"]},
+    "Online orders, straight from a messy export": {
+        "file": "online_orders_messy.csv", "title": "Which orders come back", "call": "the orders export", "focus": "returned", "phrase": "are returned", "noun": "orders",
+        "source": "Data: invented for this project, with typical export problems built in.",
+        "aliases": {"return": "returned", "return rate": "returned", "rating": "customer_rating", "spend": "order_value", "sale": "order_value", "revenue": "order_value", "payment": "payment_mode"},
+        "ask": ["Return rate by category", "Total order value by month in 2026", "Average delivery days in Jaipur", "What drives returns?"]},
+}
+COMPANY = "Nimbus, a software company (3 tables and 6 PDFs)"
+OWN = "My own file"
+
+st.set_page_config(page_title="JARVIS, the data analyst's assistant", page_icon="◎", layout="wide")
 try:  # Streamlit Cloud secrets -> environment
     for k in ("GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_FALLBACK_MODELS", "GEMINI_EMBED_MODEL"):
         if k in st.secrets and not os.getenv(k):
             os.environ[k] = str(st.secrets[k])
 except Exception:  # noqa: BLE001 - no secrets file locally
     pass
-
-st.markdown("""
-<style>
-.block-container{padding-top:1.6rem}
-.hero{background:linear-gradient(120deg,#0f172a,#1e3a8a 60%,#4f46e5);color:#fff;padding:22px 28px;border-radius:16px;margin-bottom:14px}
-.hero h1{color:#fff;margin:0;font-size:2rem}.hero p{margin:.35rem 0 0;opacity:.9}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;margin-right:6px}
-.b-data{background:#e0e7ff;color:#3730a3}.b-docs{background:#dcfce7;color:#166534}.b-both{background:#fef3c7;color:#92400e}.b-general{background:#f1f5f9;color:#334155}
-.src{border-left:3px solid #4f46e5;padding:6px 12px;margin:6px 0;background:#f8fafc;border-radius:6px;font-size:.88rem}
-</style>
-<div class="hero"><h1>🤖 JARVIS · AI Data Analyst</h1>
-<p>Ask questions in plain English. JARVIS writes and runs SQL on your tables, answers from your documents with citations,
-and explains how they connect. Every answer shows its working.</p></div>""", unsafe_allow_html=True)
+st.markdown(ui.CSS, unsafe_allow_html=True)
+ss = st.session_state
 
 
 # ---------------- resources ----------------
+@st.cache_data(show_spinner=False)
+def sample(file: str) -> pd.DataFrame:
+    return pd.read_csv(ROOT / "data" / "samples" / file)
+
+
 @st.cache_resource(show_spinner=False)
-def demo_tables() -> dict[str, pd.DataFrame]:
+def company_tables() -> dict[str, pd.DataFrame]:
     return {p.stem: pd.read_csv(p) for p in sorted((ROOT / "data" / "demo").glob("*.csv"))}
 
 
-@st.cache_resource(show_spinner="Indexing the demo documents…")
-def demo_index(use_ai: bool) -> DocIndex:
-    llm = get_llm() if use_ai else None
-    return DocIndex.from_files([(p.name, p.read_bytes()) for p in sorted((ROOT / "docs" / "demo").glob("*.pdf"))], llm)
+@st.cache_resource(show_spinner=False)
+def company_store() -> DataStore:
+    s = DataStore()
+    for n, d in company_tables().items():
+        s.add(n, d)
+    return s
+
+
+@st.cache_resource(show_spinner="Reading the company's documents")
+def company_index(use_ai: bool) -> DocIndex:
+    return DocIndex.from_files([(p.name, p.read_bytes()) for p in sorted((ROOT / "docs" / "demo").glob("*.pdf"))], get_llm() if use_ai else None)
 
 
 @st.cache_resource(show_spinner=False)
-def demo_metrics() -> MetricStore:
+def company_metrics() -> MetricStore:
     return MetricStore.load(ROOT / "data" / "demo" / "metrics.yaml")
 
 
@@ -73,310 +99,652 @@ def answer_cache() -> dict:
     return {}
 
 
+@st.cache_data(show_spinner="Checking every column", max_entries=30)
+def cached_review(key: str, choices: tuple, _raw: pd.DataFrame):
+    return review(_raw, dict(choices))
+
+
+@st.cache_data(show_spinner="Looking for what matters", max_entries=30)
+def cached_analysis(key: str, choices: tuple, focus: str | None, _df: pd.DataFrame, _focus):
+    return analyse(_df, _focus)
+
+
+@st.cache_resource(show_spinner="Training on three quarters of the rows, testing on the rest", max_entries=12)
+def cached_model(key: str, choices: tuple, focus: str, sensitive: bool, leave_out: tuple, _df: pd.DataFrame, _focus):
+    return train(_df, _focus, sensitive, leave_out)
+
+
 def get_llm():
-    if "llm" not in st.session_state:
+    if "llm" not in ss:
         try:
-            st.session_state.llm = GeminiLLM()
+            ss.llm = GeminiLLM()
         except LLMUnavailable:
-            st.session_state.llm = None
-    return st.session_state.llm
+            ss.llm = None
+    return ss.llm
 
 
-def build_store(tables: dict[str, pd.DataFrame]) -> DataStore:
-    s = DataStore()
-    for n, df in tables.items():
-        s.add(n, df)
-    return s
+def page_in_page(page: str, height: int):
+    if hasattr(st, "iframe"):
+        st.iframe(page, height=height)
+    else:
+        st.components.v1.html(page, height=height, scrolling=True)
+
+
+def go_to(view: str, question: str | None = None):
+    ss.view = view
+    if question:
+        ss.pending = question
 
 
 llm = get_llm()
-ss = st.session_state
-ss.setdefault("messages", [])
 ss.setdefault("asked", 0)
+ss.setdefault("choices", {})
+ss.setdefault("chats", {})
 
-# ---------------- sidebar: workspace ----------------
-with st.sidebar:
-    st.subheader("Workspace")
-    mode = st.radio("Data source", ["Demo company (Nimbus Analytics)", "My own files"], label_visibility="collapsed")
-    if mode.startswith("Demo"):
-        if ss.get("ws") != "demo":
-            ss.ws, ss.store, ss.index, ss.messages = "demo", build_store(demo_tables()), demo_index(llm is not None), []
-        st.caption("A fictional B2B SaaS company: 3 tables (customers, invoices, support tickets) and 6 PDFs "
-                   "(metrics handbook, pricing policy, CS playbook, security policy, Q2 and Q3 board reports).")
-    else:
-        tabs_up = st.file_uploader("Tables (CSV, Excel, Parquet)", type=["csv", "xlsx", "xls", "parquet"], accept_multiple_files=True)
-        docs_up = st.file_uploader("Documents (PDF, DOCX, TXT, MD)", type=["pdf", "docx", "txt", "md"], accept_multiple_files=True)
-        sig = tuple((f.name, f.size) for f in (tabs_up or []) + (docs_up or []))
-        if sig and ss.get("ws") != sig:
-            with st.spinner("Loading your files…"):
-                tables = {}
-                for f in tabs_up or []:
-                    try:
-                        tables[Path(f.name).stem] = read_table(f, f.name)
-                    except Exception as e:  # noqa: BLE001
-                        st.error(f"{f.name}: {e}")
-                ss.store = build_store(tables)
-                ss.index = DocIndex.from_files([(f.name, f.getvalue()) for f in docs_up or []], llm) if docs_up else DocIndex([])
-                ss.ws, ss.messages = sig, []
-        elif not sig:
-            ss.ws, ss.store, ss.index = "empty", DataStore(), DocIndex([])
-    store: DataStore = ss.store
-    index: DocIndex = ss.index
-    metrics = demo_metrics() if ss.ws == "demo" else MetricStore()
-    st.markdown(f"**Loaded:** {len(store.tables)} table(s), {len({c.source for c in index.chunks})} document(s)")
-    for n, df in store.tables.items():
-        st.caption(f"• `{n}` · {len(df):,} rows × {df.shape[1]} cols")
-    st.divider()
-    if llm:
-        st.success(f"AI on · {llm.name}", icon="✅")
-        st.caption(f"Questions this session: {ss.asked}/{MAX_QUESTIONS} · retrieval: {index.mode if index.chunks else '-'}")
-    else:
-        st.warning("AI is off (no API key). Profiling, insights and document search still work.", icon="⚠️")
-    st.divider()
-    st.markdown(f"[💻 Code on GitHub]({GH}) · [🔗 LinkedIn](https://linkedin.com/in/manasi-rawas-analytics)")
-    st.caption("Built by Manasi Rawas")
+# ---------------- header: what are we looking at ----------------
+h1, h2 = st.columns([1, 1.25], vertical_alignment="bottom")
+h1.markdown('<div class="mark">JARVIS<small>The data analyst\'s assistant</small></div>', unsafe_allow_html=True)
+source = h2.selectbox("Data", [*SAMPLES, COMPANY, OWN], key="source")
+info: dict = SAMPLES.get(source, {})
+index, metrics, docs_sig = DocIndex([]), MetricStore(), ""
 
-tab_ask, tab_why, tab_ins, tab_search, tab_quality, tab_about = st.tabs(
-    ["💬 Ask JARVIS", "🎯 Root cause", "📊 Auto insights", "🔎 Document search", "✅ Quality", "ℹ️ How it works"])
+if source == COMPANY:
+    tables = company_tables()
+    index, metrics = company_index(llm is not None), company_metrics()
+    info = {"source": "Data: a fictional company invented for this project.", "aliases": {}, "ask": [
+        "Which region had the highest churn in Q3 2026?", "Why did churn rise in Q3 2026, and does the data back up the board report?",
+        "What is the refund policy?", "Is APAC support meeting the resolution targets in the handbook?"]}
+elif source == OWN:
+    up = st.file_uploader("Drop in CSV, Excel or Parquet tables. You can add PDF, Word or text documents too.",
+                          type=["csv", "xlsx", "xls", "parquet", "pdf", "docx", "txt", "md"], accept_multiple_files=True)
+    st.caption("Files stay in this session's memory and are not saved. Questions answered by AI send column names, sample values and results to Google Gemini.")
+    tables, docs = {}, []
+    for f in up or []:
+        if f.name.lower().endswith((".csv", ".xlsx", ".xls", ".parquet")):
+            sig = f"up:{f.name}:{hashlib.md5(f.getvalue()).hexdigest()}"  # noqa: S324 - a cache key, not security
+            if sig not in ss:
+                try:
+                    ss[sig] = read_table(f, f.name)
+                except Exception as e:  # noqa: BLE001
+                    st.error(f"I could not read {f.name}: {e}")
+                    continue
+            d = ss[sig]
+            if d.empty or not d.shape[1]:
+                st.error(f"{f.name} has no rows.")
+                continue
+            if len(d) > MAX_UPLOAD_ROWS:
+                st.warning(f"{f.name} has {len(d):,} rows. I'm working on a random {MAX_UPLOAD_ROWS:,} of them.")
+                d = d.sample(MAX_UPLOAD_ROWS, random_state=7)
+            tables[Path(f.name).stem] = d
+            ss[f"name:{Path(f.name).stem}"] = f.name
+        else:
+            docs.append((f.name, f.getvalue()))
+    if docs:
+        docs_sig = "docs:" + hashlib.md5(b"".join(b for _, b in docs)).hexdigest()  # noqa: S324
+        if docs_sig not in ss:
+            with st.spinner("Reading your documents"):
+                ss[docs_sig] = DocIndex.from_files(docs, llm)
+        index = ss[docs_sig]
+    if not tables:
+        st.markdown('<p class="say">Give me a table and I will check it, clean it, tell you what stands out and answer questions about it. '
+                    'No table to hand? Pick one of the examples above.</p>', unsafe_allow_html=True)
+        st.stop()
+else:
+    tables = {Path(info["file"]).stem: sample(info["file"])}
+
+if len(tables) > 1:
+    active = st.segmented_control("Table", list(tables), default=next(iter(tables)), key=f"table:{source}", format_func=ui.pretty) or next(iter(tables))
+else:
+    active = next(iter(tables))
+raw = tables[active].reset_index(drop=True)
+if source == COMPANY:
+    info["noun"] = {"customers": "customers", "invoices": "invoices", "support_tickets": "tickets"}[active]
+    if active == "customers":
+        info |= {"focus": "status", "phrase": "have churned"}
+key = f"{source}|{active}|{len(raw)}|{hash(tuple(raw.columns))}|{int(pd.util.hash_pandas_object(raw.head(2000).astype(str)).sum())}"
+noun = info.get("noun", "rows")
+
+# ---------------- the work every view shares ----------------
+choices = tuple(sorted(ss.choices.get(key, {}).items()))
+fixes, df = cached_review(key, choices, raw)
+status = column_status(raw, fixes)
+options = focus_options(df)
+default_focus = info.get("focus") if info.get("focus") in options else guess_focus(df)
+if ss.get(f"focus:{key}") not in options:
+    ss.pop(f"focus:{key}", None)
+focus_col = ss.get(f"focus:{key}", default_focus)
+focus = focus_for(df, focus_col, info.get("phrase", "") if focus_col == info.get("focus") else "", noun) if focus_col else None
+if focus is None and options:
+    focus = focus_for(df, options[0], noun=noun)
+an = cached_analysis(key, choices, focus.column if focus else None, df, focus)
+show = focus.show if focus else (lambda v: f"{v:,.0f}")
+
+VIEWS = ["Briefing", "Clean", "Explore", "Ask", "Predict", *(["Root cause"] if metrics else []), "Hand over", "Under the hood"]
+if ss.get("view") not in VIEWS:  # first visit, or the view does not exist for this data
+    ss.view = ss.get("last_view") if ss.get("last_view") in VIEWS else "Briefing"
+view = st.segmented_control("View", VIEWS, key="view", label_visibility="collapsed") or ss.get("last_view", "Briefing")
+ss.last_view = view
+table_name = clean_name(active)
+fixed = [f for f in fixes if f.enabled]
+
+
+def lit_group(f) -> str | None:
+    """The group a finding's headline is about."""
+    if "group" not in f.table or not focus:
+        return None
+    if f.kind == "pocket":
+        return "This group"
+    t = f.table[(f.table["rows"] >= max(30, 0.01 * len(df))) & (f.table["group"] != "all others")]
+    t = t if len(t) >= 2 else f.table
+    return str(t.loc[(t["value"] - an.overall).abs().idxmax(), "group"])
+
+
+# ---------------- briefing ----------------
+def briefing():
+    n_ready, n_before = sum(s["ready"] for s in status), sum(s["ready_before"] for s in status)
+    unit = "rows" if noun == "rows" else noun
+    head = f"I have read {info.get('call', ui.pretty(active))}: {len(raw):,} rows and {raw.shape[1]} columns."
+    state = (f"{n_before} of the {len(status)} columns were ready to use." if n_before < len(status) else "Every column was ready to use.")
+    if fixed:
+        state += f" I made {len(fixed)} fixes, and you can undo any of them."
+    if n_ready < len(status):
+        state += f" {len(status) - n_ready} still need{'s' if len(status) - n_ready == 1 else ''} your decision."
+    top = [f for f in an.findings if f.kind != "pair"][:3]
+    if focus:
+        about = f"{focus.show(an.overall)} of {unit} {focus.phrase}." if focus.kind == "share" else f"{ui.pretty(focus.column)} averages {focus.show(an.overall)}."
+        about += (" Here is the one difference worth knowing." if len(top) == 1 else f" Here are the {len(top)} biggest differences I found.") if top else " Nothing else in the table goes with a meaningful difference in it."
+    else:
+        about = "I found no yes/no or number column to study, so this briefing covers the condition of the data."
+    speech = ui.pretty(" ".join([head, state, about, *[f"{w}. {f.title}." for w, f in zip(("First", "Second", "Third"), top)]]))
+
+    c1, c2 = st.columns([1, 1.45], gap="large", vertical_alignment="center")
+    with c1:
+        page_in_page(ui.core(status, speech, active), 440)
+    with c2:
+        bold = lambda t: re.sub(r"(?<![\w.])(\d[\d,.]*\d%?|\d%?)(?![\w])", r"<b>\1</b>", t)  # noqa: E731
+        st.markdown(f'<p class="say">{bold(ui.pretty(head))}</p><p class="say">{bold(state)}</p><p class="say">{bold(ui.pretty(about))}</p>', unsafe_allow_html=True)
+        if options:
+            st.selectbox("What do you want to understand?", options, index=options.index(focus.column), key=f"focus:{key}",
+                         format_func=lambda c: ui.pretty(f"{c} (who {info['phrase'].removeprefix('are ').removeprefix('have ')})" if c == info.get("focus") and noun in ("people", "customers") else c),
+                         help="Everything JARVIS finds, charts and predicts is about this column.")
+        b1, b2 = st.columns(2)
+        b1.button(f"Review the {len(fixed)} fixes" if fixed else "Check the data", on_click=go_to, args=("Clean",), width="stretch")
+        b2.button("Ask a question", on_click=go_to, args=("Ask",), width="stretch")
+    if top:
+        st.markdown("".join(ui.finding(i, f, show if f.kind != "trend" or "Number of rows" not in f.title else (lambda v: f"{v:,.0f}"), lit_group(f)) for i, f in enumerate(top, 1)), unsafe_allow_html=True)
+    rest = [f for f in an.findings if f not in top]
+    if rest:
+        with st.expander(f"{len(rest)} more finding{'s' * (len(rest) > 1)}"):
+            st.markdown("".join(ui.finding(i, f, show, lit_group(f)) for i, f in enumerate(rest, len(top) + 1)), unsafe_allow_html=True)
+    if focus and an.same:
+        st.markdown(f'<p class="note"><b>Set aside:</b> {ui.pretty(", ".join(an.same))}. It is another way of writing {ui.pretty(focus.column)}, so it explains nothing.</p>', unsafe_allow_html=True)
+    if focus and an.no_effect:
+        st.markdown(f'<p class="note"><b>Safe to ignore:</b> {ui.pretty(", ".join(an.no_effect))}. The differences are too small to matter or could be chance.</p>', unsafe_allow_html=True)
+    st.markdown(f'<p class="note">These are differences between groups, not proof of cause. {info.get("source", "")}</p>', unsafe_allow_html=True)
+
+
+# ---------------- clean ----------------
+def clean_view():
+    n_before, n_ready = sum(s["ready_before"] for s in status), sum(s["ready"] for s in status)
+    st.header("Clean")
+    c = st.columns(4)
+    c[0].metric("Columns ready", f"{n_ready} of {len(status)}", f"{n_ready - n_before} fixed" if n_ready > n_before else None)
+    c[1].metric("Rows", f"{len(df):,}", f"{len(df) - len(raw):,}" if len(df) != len(raw) else None, delta_color="off")
+    c[2].metric("Blank cells", f"{int(df.isna().sum().sum()):,}", f"{int(df.isna().sum().sum() - raw.isna().sum().sum()):,}", delta_color="inverse")
+    c[3].metric("Fixes accepted", f"{len(fixed)} of {len(fixes)}")
+    if not fixes:
+        st.success("I found nothing to fix in this table.")
+    else:
+        st.markdown('<p class="note">Switch off anything you disagree with. Everything that follows (findings, answers, predictions, files) uses the version you approve.</p>', unsafe_allow_html=True)
+        b = st.columns([1, 1, 3])
+        if b[0].button("Use my recommendations", width="stretch"):
+            set_choices({})
+        if b[1].button("Undo everything", width="stretch"):
+            set_choices({f.id: False for f in fixes})
+        for f in fixes:
+            with st.container(border=True):
+                a, m = st.columns([5, 1], vertical_alignment="center")
+                on = a.toggle(ui.safe(ui.pretty(f.title)), value=f.enabled, key=f"fix:{key}:{f.id}:{f.enabled}")
+                a.caption(ui.safe(f"{f.why}" + (f" Affects {f.rows:,} rows." if f.rows else "")))
+                with m.popover("Show me", width="stretch"):
+                    if f.examples:
+                        st.dataframe(pd.DataFrame(f.examples, columns=["Before", "After"]), hide_index=True, width="stretch")
+                    st.code(f.code, language="python", wrap_lines=True)
+                if on != f.enabled:
+                    set_choices({**ss.choices.get(key, {}), f.id: on})
+    st.subheader("Your table now")
+    st.dataframe(df.head(200), hide_index=True, width="stretch", height=300)
+
+
+def set_choices(new: dict):
+    ss.choices[key] = new
+    st.rerun()
+
+
+# ---------------- explore ----------------
+def explore_view():
+    st.header("Explore")
+    cats = [c for c in df.columns if groups(df, c) is not None and df[c].nunique() > 1]
+    if not cats:
+        st.info("There are no columns to group by in this table.")
+        return
+    ranked = [f.column for f in an.findings if f.kind == "driver" and f.column in cats]
+    order = [*ranked, *[c for c in cats if c not in ranked]]
+    COUNT = "Number of rows"
+    c = st.columns(3)
+    measures = [*([focus.column] if focus else []), *[o for o in options if not focus or o != focus.column], COUNT]
+    m = c[0].selectbox("Measure", measures, format_func=lambda v: v if v == COUNT else ui.pretty(focus.title if focus and v == focus.column else ("Average " if focus_for(df, v).kind == "average" else "Share with ") + v))
+    by = c[1].selectbox("Split by", [o for o in order if o != m], format_func=ui.pretty)
+    then = c[2].selectbox("Then by", ["Nothing", *[o for o in order if o not in (m, by)]], format_func=ui.pretty)
+    slicers = [x for x in cats if not is_number(df[x]) and df[x].nunique() <= 60][:6]
+    d = df
+    if slicers:
+        with st.popover("Filter the rows"):
+            for x in slicers:
+                pick = st.multiselect(ui.pretty(x), sorted(df[x].dropna().astype(str).unique()), key=f"slice:{key}:{x}")
+                if pick:
+                    d = d[d[x].astype(str).isin(pick)]
+    if len(d) < 5:
+        st.warning("Fewer than 5 rows match these filters.")
+        return
+    mf = None if m == COUNT else (focus if focus and m == focus.column else focus_for(df, m, noun=noun))
+    fmt = mf.show if mf else (lambda v: f"{v:,.0f}")
+    whole = float(mf.values(df).mean()) if mf else len(df)
+    now = float(mf.values(d).mean()) if mf else len(d)
+    k = st.columns(3)
+    part = len(d) < len(df)
+    k[0].metric("Rows", f"{len(d):,}", f"{len(d) / len(df):.0%} of the table" if part else None, delta_color="off", delta_arrow="off")
+    if mf:
+        gap = f"{(now - whole) * 100:+.1f} points against the whole table" if mf.kind == "share" else f"{now / whole - 1:+.1%} against the whole table" if whole else None
+        k[1].metric(ui.pretty(mf.title), fmt(now), gap if part else None, delta_color="off")
+    if mf:
+        t = breakdown(d, mf, by)
+    else:
+        t = groups(d, by).astype(str).value_counts().rename_axis("group").reset_index(name="rows").assign(value=lambda z: z["rows"])
+    t = t.head(26)
+    st.plotly_chart(ui.bar_chart(t["group"], t["value"], [fmt(v) for v in t["value"]], [f"{fmt(v)}, {r:,.0f} rows" for v, r in zip(t["value"], t["rows"])], None, 360,
+                                 ui.pretty(f"{mf.title if mf else COUNT} by {by}"), reference=now if mf else None), width="stretch", key="ex_bar")
+    small = t[t["rows"] < 30]
+    if len(small):
+        st.caption(f"Read with care, fewer than 30 rows: {', '.join(small['group'].astype(str).head(8))}.")
+    if then != "Nothing":
+        a, b2 = groups(d, by), groups(d, then)
+        y = mf.values(d) if mf else pd.Series(1.0, index=d.index)
+        g = pd.DataFrame({"a": a.astype(str), "b": b2.astype(str), "y": y}).dropna()
+        ta = [str(v) for v in (a.cat.categories if hasattr(a, "cat") else g["a"].value_counts().index)][:15]
+        tb = [str(v) for v in (b2.cat.categories if hasattr(b2, "cat") else g["b"].value_counts().index)][:12]
+        n = g.pivot_table(index="a", columns="b", values="y", aggfunc="size").reindex(index=ta, columns=tb)
+        v = (g.pivot_table(index="a", columns="b", values="y", aggfunc="mean").reindex(index=ta, columns=tb) if mf else n).where(n >= (15 if mf else 1))
+        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#0f2f38"], [1, ui.AMBER]], xgap=2, ygap=2, showscale=False,
+                                    text=[["" if pd.isna(x) else fmt(x) for x in r] for r in v.to_numpy(dtype=float)], texttemplate="%{text}",
+                                    customdata=n.fillna(0).to_numpy(), hovertemplate="%{y}, %{x}<br>%{text}, %{customdata:,.0f} rows<extra></extra>"))
+        heat = ui.style(heat, 120 + 38 * len(ta), ui.pretty(f"{by} and {then} together"))
+        heat.update_yaxes(autorange="reversed", type="category")
+        heat.update_xaxes(type="category")
+        st.plotly_chart(heat, width="stretch", key="ex_heat")
+        if mf:
+            st.caption("Cells with fewer than 15 rows are left empty.")
+    left, right = st.columns(2)
+    dates = date_columns(d)
+    if dates:
+        s = month_series(d, dates[0], mf)
+        line = go.Figure(go.Scatter(x=s["month"], y=s["value"], mode="lines+markers", line=dict(width=2, color=ui.BAR), customdata=[f"{fmt(v)}, {r:,.0f} rows" for v, r in zip(s["value"], s["rows"])],
+                                    hovertemplate="%{x|%b %Y}<br>%{customdata}<extra></extra>"))
+        line = ui.style(line, 320, ui.pretty(f"{mf.title if mf else COUNT} by month"))
+        line.update_yaxes(rangemode="tozero", tickformat=".0%" if mf and mf.kind == "share" else None)
+        left.plotly_chart(line, width="stretch", key="ex_line")
+    nums = [x for x in df.columns if is_number(df[x]) and df[x].nunique() > 8 and not is_id(df[x], x)]
+    if nums:
+        spot = right if dates else left
+        x = spot.selectbox("See the spread of", nums, format_func=ui.pretty)
+        hist = ui.style(go.Figure(go.Histogram(x=d[x], nbinsx=40, marker_color=ui.BAR, hovertemplate="%{x}<br>%{y:,} rows<extra></extra>")), 250)
+        spot.plotly_chart(hist, width="stretch", key="ex_hist")
+        q = d[x].quantile([.05, .5, .95])
+        spot.caption(f"Half the rows are at or under {num(q[.5])}. The middle 90% run from {num(q[.05])} to {num(q[.95])}.")
+
+
+# ---------------- ask ----------------
+def render_local(r, i):
+    st.markdown(ui.safe(r.text))
+    st.caption(ui.safe(f"I read that as: {r.read_as}." + (f" I did not use: {', '.join(r.unused)}." if r.unused else "")))
+    if r.chart in ("bar", "line") and len(r.df) > 1:
+        t = r.df.head(26)
+        fmt = (lambda v: f"{v:.1%}") if r.share else (lambda v: f"{v:,.0f}" if abs(v) >= 100 or float(v).is_integer() else f"{v:,.2f}")
+        t = t[t[r.y].notna()]
+        hover = [f"{fmt(a)}, {int(b):,} rows" for a, b in zip(t[r.y], t["n_rows"])] if "n_rows" in t else [fmt(a) for a in t[r.y]]
+        if r.chart == "bar":
+            names = t[r.x].map(lambda v: "blank" if pd.isna(v) else f"{v:g}" if isinstance(v, float) else str(v))
+            fig = ui.bar_chart(names, t[r.y], [fmt(v) for v in t[r.y]], hover)
+        else:
+            fig = ui.style(go.Figure(go.Scatter(x=t[r.x], y=t[r.y], mode="lines+markers", line=dict(width=2, color=ui.BAR), customdata=hover, hovertemplate="%{x|%d %b %Y}<br>%{customdata}<extra></extra>")))
+            fig.update_yaxes(rangemode="tozero", tickformat=".0%" if r.share else None)
+        st.plotly_chart(fig, width="stretch", key=f"lc{i}")
+    with st.expander("Show the working"):
+        if r.sql:
+            st.code(r.sql, language="sql", wrap_lines=True)
+        st.dataframe(r.df, hide_index=True, width="stretch")
+        st.caption("Worked out from the table directly. No AI was used.")
 
 
 def driver_chart(d, height: int = 320):
     t = d.table.head(8).iloc[::-1]
     good = (t.contribution > 0) == (d.metric.better == "up")
-    fig = go.Figure(go.Bar(x=t.contribution, y=t.segment, orientation="h", width=0.6, marker_color=["#008a17" if g else "#c8322f" for g in good],
-                           text=[d.metric.show(v, True) for v in t.contribution], textposition="outside", cliponaxis=False,
-                           customdata=[[d.metric.show(a), d.metric.show(b)] for a, b in zip(t.before, t.after)],
-                           hovertemplate="%{y}: %{customdata[0]} → %{customdata[1]}<extra></extra>"))
-    fig.update_layout(title=f"What moved {d.metric.label.lower()}, by {d.split_by}", template="plotly_white", height=height, margin=dict(l=10, r=70, t=50, b=10))
+    fig = go.Figure(go.Bar(x=t.contribution, y=t.segment, orientation="h", width=0.6, marker_color=[ui.TEAL if g else ui.CORAL for g in good],
+                           text=[d.metric.show(v, True) for v in t.contribution], textposition="outside", cliponaxis=False, customdata=[[d.metric.show(a), d.metric.show(b)] for a, b in zip(t.before, t.after)],
+                           hovertemplate="%{y}: %{customdata[0]} to %{customdata[1]}<extra></extra>"))
+    fig = ui.style(fig, height, f"What moved {d.metric.label.lower()}, by {d.split_by}")
+    fig.update_layout(margin_r=80)
     fig.update_xaxes(visible=False)
+    fig.update_yaxes(showgrid=False)
     return fig
 
 
-# ---------------- ask ----------------
-def render_answer(a, elapsed: float | None = None):
-    badge = {"data": "📊 Data", "docs": "📄 Documents", "both": "📊+📄 Data and documents", "general": "💬 General"}[a.route]
-    st.markdown(f'<span class="badge b-{a.route}">{badge}</span><span style="color:#64748b;font-size:.8rem">{a.reason}'
-                f'{f" · {elapsed:.1f}s" if elapsed else ""}</span>', unsafe_allow_html=True)
+def render_ai(a, i, elapsed=None):
     if a.asked:
         st.caption(f"Understood as: {a.question}")
-    st.markdown(a.text)
+    st.markdown(ui.safe(a.text))
     if a.drivers:
-        st.plotly_chart(driver_chart(a.drivers), width="stretch", key=f"d{id(a)}{time.time()}")
+        st.plotly_chart(driver_chart(a.drivers), width="stretch", key=f"d{i}")
     if a.sql and a.sql.ok:
         if a.sql.key_figure:
             st.metric("Key figure", a.sql.key_figure)
         fig = chart_for(a.sql.df, a.sql.chart)
         if fig is not None:
-            st.plotly_chart(fig, width="stretch", key=f"c{id(a)}{time.time()}")
-        with st.expander(f"SQL and result · {len(a.sql.df):,} rows" + (f" · fixed after {len(a.sql.attempts) - 1} error(s)" if len(a.sql.attempts) > 1 else "")):
-            st.code(a.sql.sql, language="sql")
+            st.plotly_chart(ui.style(fig, 360, fig.layout.title.text), width="stretch", key=f"c{i}")
+        with st.expander("Show the working"):
+            st.code(a.sql.sql, language="sql", wrap_lines=True)
             if a.sql.assumptions:
-                st.caption(f"Assumptions: {a.sql.assumptions}")
+                st.caption(ui.safe(f"Assumptions: {a.sql.assumptions}"))
             st.dataframe(a.sql.df, hide_index=True, width="stretch")
-            for i, att in enumerate(a.sql.attempts[:-1], 1):
-                st.caption(f"Attempt {i} failed: {att['error']}")
+            for n, att in enumerate(a.sql.attempts[:-1], 1):
+                st.caption(ui.safe(f"Attempt {n} failed: {att['error']}"))
+            st.caption("The SQL was written by AI, checked by the SQL guard and run on the table.")
     if a.rag and a.rag.citations:
-        with st.expander(f"Sources · {len(a.rag.citations)} cited"):
+        with st.expander(f"Sources ({len(a.rag.citations)} cited)"):
             for sid, c in a.rag.citations:
-                st.markdown(f'<div class="src"><b>[{sid}] {c.source}, page {c.page}</b><br>{c.text[:420]}…</div>',
-                            unsafe_allow_html=True)
+                st.markdown(f'<div class="src"><b>[{sid}] {c.source}, page {c.page}</b><br>{ui.html.escape(c.text[:420])}…</div>', unsafe_allow_html=True)
     if a.trace:
-        tok = sum(c.input_tokens + c.output_tokens for c in a.trace)
-        with st.expander(f"Steps · {len(a.trace)} model calls · {tok:,} tokens"):
-            st.dataframe(pd.DataFrame([{"step": c.purpose, "model": c.model, "seconds": round(c.seconds, 2), "tokens in": c.input_tokens, "tokens out": c.output_tokens, "ok": c.ok}
-                                       for c in a.trace]), hide_index=True, width="stretch")
+        st.caption(f"{len(a.trace)} AI call{'s' * (len(a.trace) > 1)}{f', {elapsed:.1f} s' if elapsed else ''}")
 
 
-with tab_ask:
-    if not store.tables and not index.chunks:
-        st.info("Load the demo workspace or upload your own tables and documents in the sidebar.")
-    examples = {
-        "📊 Which region had the highest churn in Q3 2026?": "data",
-        "📊 Show monthly revenue for 2026": "data",
-        "📄 What is the refund policy?": "docs",
-        "📄 When is an account considered at risk?": "docs",
-        "📊+📄 Why did churn rise in Q3 2026, and does the data back up the board report?": "both",
-        "📊+📄 Is APAC support meeting the resolution targets in the handbook?": "both",
-    } if ss.ws == "demo" else {}
-    if examples and not ss.messages:
-        st.caption("Try one:")
-        cols = st.columns(3)
-        for i, q in enumerate(examples):
-            if cols[i % 3].button(q, width="stretch", key=f"ex{i}"):
-                ss.pending = q.split(" ", 1)[1]
-    for m in ss.messages:
-        with st.chat_message(m["role"], avatar="🧑" if m["role"] == "user" else "🤖"):
-            if m["role"] == "assistant":
-                render_answer(m["answer"], m.get("t"))
+def respond(q: str, store: DataStore, own: DataStore, messages: list) -> dict:
+    """Read the question from the table itself when that is enough; bring in AI only when it is not."""
+    company = source == COMPANY
+    turns = [(messages[i]["content"], messages[i + 1]["said"]) for i in range(len(messages) - 1) if messages[i]["role"] == "user" and messages[i + 1]["role"] == "assistant" and messages[i + 1].get("said")]
+    follow = bool(turns and is_follow_up(q))
+    if focus and not company and re.search(r"\b(why|driv\w+|affect\w*|influenc\w*|factors?|matters?|explains?|causes?|reasons?)\b", q.lower()):
+        top = [f for f in an.findings if f.kind in ("driver", "pocket", "trend")][:3]
+        if top:
+            return {"role": "assistant", "kind": "drivers", "findings": top, "said": " ".join(f.title for f in top)}
+    local = None if follow else read(q, df, own, table_name, focus, info.get("aliases"), raw)
+    if local and not local.unused and not company:
+        return {"role": "assistant", "kind": "local", "r": local, "said": local.text}
+    problem = ""
+    if llm is None:
+        problem = "The AI is not connected here, so I can only answer from the table itself."
+    elif ss.asked >= MAX_QUESTIONS:
+        problem = f"You have used the {MAX_QUESTIONS} AI questions for this session. Refresh the page to start again."
+    else:
+        cache, ck = answer_cache(), (key, choices, q.strip().lower()) if source != OWN and not follow else None
+        t0 = time.time()
+        try:
+            a = cache.get(ck) if ck else None
+            a = a or answer(q, store, index, llm, turns, metrics)
+            ss.asked += 1
+            if ck:
+                cache[ck] = a
+            return {"role": "assistant", "kind": "ai", "a": a, "t": time.time() - t0, "said": a.text}
+        except LLMUnavailable:
+            problem = "The AI service is busy right now."
+    d = from_question(q, store, metrics) if metrics else None
+    if d:
+        return {"role": "assistant", "kind": "root", "d": d, "note": problem, "said": d.headline()}
+    if index.chunks and not (local and not local.unused):
+        return {"role": "assistant", "kind": "passages", "hits": index.search(q, 3, "keyword"), "note": problem, "said": ""}
+    if local:
+        return {"role": "assistant", "kind": "local", "r": local, "note": problem if company or local.unused else "", "said": local.text}
+    return {"role": "assistant", "kind": "stuck", "note": problem, "said": ""}
+
+
+def ask_view():
+    st.header("Ask")
+    own = active_store(key, choices, df)
+    store = company_store() if source == COMPANY else own  # company questions may need every table
+    msgs = ss.chats.setdefault(key, [])
+    st.markdown('<p class="note">Ask in plain English. Counts, averages, shares, rankings, filters and trends are worked out from the table without AI. Harder questions, and anything about documents, go to AI.</p>', unsafe_allow_html=True)
+    if not msgs:
+        cols = st.columns(2)
+        for i, q in enumerate(suggestions()):
+            cols[i % 2].button(q, width="stretch", key=f"ex{i}", on_click=go_to, args=("Ask", q))
+    for i, m in enumerate(msgs):
+        with st.chat_message(m["role"], avatar=":material/person:" if m["role"] == "user" else ":material/radio_button_checked:"):
+            if m["role"] == "user":
+                st.markdown(ui.safe(m["content"]))
+                continue
+            if m.get("note"):
+                st.warning(m["note"])
+            if m["kind"] == "local":
+                render_local(m["r"], i)
+            elif m["kind"] == "ai":
+                render_ai(m["a"], i, m.get("t"))
+            elif m["kind"] == "root":
+                st.markdown(ui.safe(m["d"].headline()))
+                st.plotly_chart(driver_chart(m["d"]), width="stretch", key=f"rc{i}")
+                st.caption("Calculated from the metric's definition. No AI was used.")
+            elif m["kind"] == "passages":
+                st.markdown("These are the closest passages in the documents:")
+                for c, _ in m["hits"]:
+                    st.markdown(f'<div class="src"><b>{c.source}, page {c.page}</b><br>{ui.html.escape(c.text)}</div>', unsafe_allow_html=True)
+            elif m["kind"] == "drivers":
+                st.markdown(ui.safe(f"These columns go with the biggest differences in **{ui.pretty(focus.title.lower())}**:"))
+                st.markdown("".join(ui.finding(n, f, show, lit_group(f)) for n, f in enumerate(m["findings"], 1)), unsafe_allow_html=True)
+                st.caption("The table shows where the difference is. It cannot prove why. No AI was used.")
             else:
-                st.markdown(m["content"])
-    q = st.chat_input("Ask about your data or documents…", disabled=not (store.tables or index.chunks)) or ss.pop("pending", None)
+                st.markdown("I could not work that one out from this table. Try naming a column and what you want to know about it, for example "
+                            f"*{ui.safe(suggestions()[0])}* The columns are {ui.pretty(', '.join(df.columns[:14]))}.")
+    q = st.chat_input(f"Ask about {ui.pretty(active)}") or ss.pop("pending", None)
     if q:
-        ss.messages.append({"role": "user", "content": q})
-        with st.chat_message("user", avatar="🧑"):
-            st.markdown(q)
-        with st.chat_message("assistant", avatar="🤖"):
-            if llm is None:
-                st.warning("The AI key isn't configured on this deployment, so I can't answer in natural language. "
-                           "Use **Document search** and **Auto insights**, which work without AI.")
-            elif ss.asked >= MAX_QUESTIONS:
-                st.warning(f"You've reached the {MAX_QUESTIONS}-question limit for this session (it keeps the free demo "
-                           "available for everyone). Refresh the page to start a new session.")
-            else:
-                turns = [(ss.messages[i]["content"], ss.messages[i + 1]["answer"].text) for i in range(len(ss.messages) - 2)
-                         if ss.messages[i]["role"] == "user" and ss.messages[i + 1]["role"] == "assistant"]
-                # a follow-up means something different in every conversation, so it is never cached
-                key = (ss.ws, q.strip().lower()) if ss.ws == "demo" and not (turns and is_follow_up(q)) else None
-                cache = answer_cache()
-                with st.spinner("Thinking: routing, querying, retrieving…"):
-                    t0 = time.time()
-                    try:
-                        a = cache[key] if key in cache else answer(q, store, index, llm, turns, metrics)
-                    except LLMUnavailable as e:
-                        a = None
-                        st.error(f"{e} Please try again in a minute.")
-                    elapsed = time.time() - t0
-                if a is not None:
-                    if key:
-                        cache[key] = a
-                    ss.asked += 1
-                    ss.messages.append({"role": "assistant", "answer": a, "t": elapsed})
-                    st.rerun()  # redraw so the conversation sits above the input box
-    if ss.messages and st.button("Clear conversation"):
-        ss.messages = []
+        msgs.append({"role": "user", "content": q})
+        with st.spinner("Working it out"):
+            msgs.append(respond(q, store, own, msgs[:-1]))
+        st.rerun()
+    if msgs and st.button("Clear the conversation"):
+        ss.chats[key] = []
         st.rerun()
 
-# ---------------- root cause ----------------
-with tab_why:
-    if not metrics:
-        st.info("Root-cause analysis needs governed metrics. The demo workspace has four, defined in `data/demo/metrics.yaml`.")
+
+@st.cache_resource(show_spinner=False, max_entries=12)
+def active_store(key: str, choices: tuple, _df: pd.DataFrame) -> DataStore:
+    s = DataStore()
+    s.add(table_name, _df)
+    return s
+
+
+def suggestions() -> list[str]:
+    if info.get("ask"):
+        return info["ask"]
+    cats = [c for c in df.columns if not is_number(df[c]) and 1 < df[c].nunique() <= 30 and (not focus or c != focus.column)]
+    nums = [c for c in df.columns if is_number(df[c]) and df[c].nunique() > 8]
+    out = []
+    if nums and cats:
+        out.append(f"Average {ui.pretty(nums[0])} by {ui.pretty(cats[0])}")
+    if cats:
+        out.append(f"How many rows by {ui.pretty(cats[-1])}?")
+    if focus:
+        out.append(f"What drives {ui.pretty(focus.column)}?")
+    return [*out, "Which columns have blanks?"]
+
+
+# ---------------- predict ----------------
+def predict_view():
+    st.header("Predict")
+    if not focus:
+        st.info("Prediction needs a yes/no or number column to aim at.")
+        return
+    c1, c2 = st.columns([3, 1.3], vertical_alignment="bottom")
+    left_out = c1.multiselect("Columns to leave out", [c for c in df.columns if c != focus.column], format_func=ui.pretty, key=f"out:{key}",
+                              help="Leave out anything you would only know after the outcome. It makes a model look good and fail in real use.")
+    personal = c2.toggle("Use personal characteristics", value=False, help="Gender, age and similar are left out by default. A model that uses them can treat people unfairly.")
+    try:
+        m = cached_model(key, choices, focus.column, personal, tuple(sorted({*left_out, *an.same})), df, focus)
+    except ValueError as e:
+        st.info(str(e))
+        return
+    share = focus.kind == "share"
+    a, b = st.columns([1, 2.6], vertical_alignment="center")
+    a.markdown(f'<div class="big">{max(m.score, 0):.0%}</div><p class="note">{"ranked correctly" if share else "of the variation explained"}</p>', unsafe_allow_html=True)
+    b.markdown(f'<p class="say">{ui.html.escape(ui.pretty(m.verdict))}</p>', unsafe_allow_html=True)
+    if m.leak:
+        st.warning(f"That is too good to trust without a check. **{ui.pretty(m.leak)}** may be recorded after the outcome, or be another form of it. Leave it out above and see what remains.")
+    l, r = st.columns(2, gap="large")
+    with l:
+        t = m.importance[m.importance["importance"] > 0.001].head(8)
+        t = t if len(t) else m.importance.head(3)
+        tot = max(t["importance"].sum(), 1e-9)
+        st.plotly_chart(ui.bar_chart([ui.pretty(c) for c in t["column"]], t["importance"] / tot, [f"{v / tot:.0%}" for v in t["importance"]], [f"{v / tot:.0%} of the signal" for v in t["importance"]],
+                                     ui.pretty(t["column"].iloc[0]), 340, "Where the signal comes from"), width="stretch", key="pr_imp")
+    with r:
+        if share:
+            f3 = float(m.lift["found"].iloc[2])
+            fig = go.Figure([go.Scatter(x=list(range(0, 101, 10)), y=[0, *m.lift["found"]], mode="lines+markers", line=dict(color=ui.BAR, width=2), name="Model's order", hovertemplate="Check the top %{x}%<br>find %{y:.0%}<extra></extra>"),
+                             go.Scatter(x=[0, 100], y=[0, 1], mode="lines", line=dict(color=ui.MUTED, dash="dot", width=1), name="Random order", hoverinfo="skip")])
+            fig = ui.style(fig, 340, ui.pretty(f"The model's top 30% holds {f3:.0%} of them"))
+            fig.update_layout(legend=dict(orientation="h", y=-0.2, x=0), title_font_size=15)
+            fig.update_yaxes(tickformat=".0%", range=[0, 1.04])
+            fig.update_xaxes(ticksuffix="%")
+        else:
+            fig = ui.bar_chart(m.lift["group"], m.lift["value"], [focus.show(v) for v in m.lift["value"]], [f"actual average {focus.show(v)}" for v in m.lift["value"]], None, 340,
+                               ui.pretty(f"Actual {focus.column}, from highest to lowest prediction"))
+        st.plotly_chart(fig, width="stretch", key="pr_lift")
+    st.subheader("Try a case")
+    top = [c for c in m.importance["column"].head(6)]
+    row, cols = {}, st.columns(3)
+    for i, c in enumerate(top):
+        box = cols[i % 3]
+        if is_number(df[c]):
+            s = df[c].dropna()
+            lo, hi = float(s.quantile(.01)), float(s.quantile(.99))
+            whole = bool((s % 1 == 0).all())
+            if hi > lo:
+                v = float(np.clip(m.defaults[c], lo, hi))
+                row[c] = box.slider(ui.pretty(c), int(lo) if whole else lo, int(np.ceil(hi)) if whole else hi, int(v) if whole else v, key=f"try:{key}:{c}")
+        else:
+            opts = df[c].astype("string").fillna("blank").astype(str).value_counts().index.tolist()
+            row[c] = box.selectbox(ui.pretty(c), opts, key=f"try:{key}:{c}")
+    guess = m.predict(row)
+    if share:
+        ratio = guess / an.overall if an.overall else 1
+        words = "about average" if 0.8 <= ratio <= 1.25 else f"{ratio:.1f} times the average" if ratio > 1 else "below average"
+        st.markdown(f'<p class="say">Estimated chance: <b>{guess:.0%}</b>, {words} ({focus.show(an.overall)} overall).</p>', unsafe_allow_html=True)
     else:
-        st.markdown("Pick a metric and two periods. JARVIS tries every split and pair of splits and shows the one that isolates the change best. "
-                    "This is arithmetic, not AI, so the parts always add up to the real change.")
-        options = [quarter(y, k) for y in (2025, 2026) for k in (1, 2, 3, 4) if (y, k) < (2026, 4)] + [month(2026, k) for k in range(1, 12)]
-        c1, c2, c3 = st.columns(3)
-        name = c1.selectbox("Metric", list(metrics.metrics), format_func=lambda k: metrics.metrics[k].label)
-        before = c2.selectbox("From", options, index=5, format_func=lambda p: p.label)
-        after = c3.selectbox("To", options, index=6, format_func=lambda p: p.label)
-        st.caption(f"Definition: {metrics.metrics[name].definition}")
+        st.markdown(f'<p class="say">Estimate: <b>{focus.show(guess)}</b>, against an average of {focus.show(an.overall)}.</p>', unsafe_allow_html=True)
+    skip = "; ".join(f"{ui.pretty(k)} ({v})" for k, v in m.left_out.items())
+    st.markdown(f'<p class="note">Gradient-boosted trees, trained on {m.n_train:,} rows and scored on {m.n_test:,} it never saw.{" Left out: " + ui.html.escape(skip) + "." if skip else ""} '
+                'It shows what goes together in this data, not what would happen if you changed something. Do not use it alone for decisions about people.</p>', unsafe_allow_html=True)
+
+
+# ---------------- root cause (needs governed metrics) ----------------
+def root_view():
+    st.header("Root cause")
+    st.markdown('<p class="note">Pick a metric and two periods. JARVIS tries every split of the data and shows the one that isolates the change best. It is arithmetic, so the parts add up to the real change.</p>', unsafe_allow_html=True)
+    periods = [quarter(y, k) for y in (2025, 2026) for k in (1, 2, 3, 4) if (y, k) < (2026, 4)] + [month(2026, k) for k in range(1, 12)]
+    c1, c2, c3 = st.columns(3)
+    name = c1.selectbox("Metric", list(metrics.metrics), format_func=lambda k: metrics.metrics[k].label)
+    before = c2.selectbox("From", periods, index=5, format_func=lambda p: p.label)
+    after = c3.selectbox("To", periods, index=6, format_func=lambda p: p.label)
+    st.caption(ui.safe(f"Definition: {metrics.metrics[name].definition}"))
+    try:
+        d = explain(company_store(), metrics.metrics[name], before, after)
+    except ValueError as e:
+        st.warning(str(e))
+        return
+    st.success(ui.safe(d.headline()))
+    st.plotly_chart(driver_chart(d, 380), width="stretch", key="why_chart")
+    split = st.selectbox("See another split", list(d.all_splits), index=list(d.all_splits).index(d.split_by))
+    st.dataframe(d.all_splits[split].round(4), hide_index=True, width="stretch",
+                 column_config={k: st.column_config.NumberColumn(format="percent") for k in ("share_of_base", "share_of_change")})
+    st.caption("For rates, the contribution has two parts: the segment's own rate changed, or its share of the total changed.")
+
+
+# ---------------- hand over ----------------
+def handover_view():
+    st.header("Hand over")
+    st.markdown('<p class="note">Everything you approved, as files you can send, open or rerun.</p>', unsafe_allow_html=True)
+    file = info.get("file") or ss.get(f"name:{active}", f"{active}.csv")
+    model = None
+    if focus:
         try:
-            d = explain(store, metrics.metrics[name], before, after)
-        except ValueError as e:
-            st.warning(str(e))
-        else:
-            st.success(d.headline().replace("$", "\\$"))
-            st.plotly_chart(driver_chart(d, 380), width="stretch", key="why_chart")
-            split = st.selectbox("See another split", list(d.all_splits), index=list(d.all_splits).index(d.split_by))
-            st.dataframe(d.all_splits[split].round(4), hide_index=True, width="stretch",
-                         column_config={k: st.column_config.NumberColumn(format="percent") for k in ("share_of_base", "share_of_change")})
-            st.caption("For rates, the contribution is a rate effect (the segment itself changed) plus a mix effect (its share of the total changed). "
-                       "This shows where the change happened. Ask JARVIS why, and it adds the reasons from the documents.")
+            model = cached_model(key, choices, focus.column, False, tuple(sorted(an.same)), df, focus)
+        except ValueError:
+            pass
+    sk = f"summary:{key}:{choices}:{focus.column if focus else ''}"
+    if llm and an.findings and not ss.get(sk) and st.button("Write a summary with AI"):
+        facts = "\n".join(f"- {f.title}. {f.detail} ({f.level} effect)" for f in an.findings[:6])
+        try:
+            with st.spinner("Writing"):
+                ss[sk] = llm.text("Write a summary of these findings for a manager: 3 or 4 plain sentences, no headings, no bullets. Use only the facts given, keep every number exactly, "
+                                  f"and do not claim that anything causes anything.\n{facts}", "summary")
+            ss.asked += 1
+            st.rerun()
+        except LLMUnavailable:
+            st.warning("The AI service is busy right now. The report is complete without it.")
+    page = handover.report(info.get("title", ui.pretty(active).capitalize()), len(df), df.shape[1], (sum(s["ready_before"] for s in status), sum(s["ready"] for s in status), len(status)), fixes, an,
+                           model.verdict if model else "", ss.get(sk, ""), info.get("source", ""))
+    stem = clean_name(active)
+    files = [("Report", "One page for the people who asked. Opens in any browser and prints cleanly.", page, f"{stem}_report.html", "text/html"),
+             ("Excel workbook", "Findings, the cleaned table and a log of every fix.", workbook_bytes(key, choices, focus.column if focus else None, df, fixes, an), f"{stem}_jarvis.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+             ("Jupyter notebook", "Loads the original file, repeats the cleaning, checks the findings and trains the model.", handover.notebook(file, fixes, an, model.features if model else None, source == OWN), f"{stem}.ipynb", "application/x-ipynb+json"),
+             ("Cleaning script", "Run it on next month's file.", script(fixes, file, source == OWN).encode(), f"clean_{stem}.py", "text/x-python"),
+             ("Cleaned CSV", f"{len(df):,} rows, {df.shape[1]} columns.", df.to_csv(index=False).encode(), f"{stem}_clean.csv", "text/csv")]
+    for title, why, data, name, mime in files:
+        a, b = st.columns([4, 1.2], vertical_alignment="center")
+        a.markdown(f"**{title}**  \n<span class='note'>{why}</span>", unsafe_allow_html=True)
+        b.download_button("Download", data, name, mime, key=f"dl:{name}", width="stretch")
+    st.subheader("Report preview")
+    body = page.decode().replace("<style>", "<style>html{background:#fff}")
+    page_in_page(body, 640)
 
-# ---------------- auto insights ----------------
-with tab_ins:
-    if not store.tables:
-        st.info("Load tables to see automatic profiling.")
-    profiles = [profile(n, df) for n, df in store.tables.items()]
-    for p in profiles:
-        st.subheader(f"`{p.name}`")
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Rows", f"{p.rows:,}")
-        c2.metric("Columns", p.cols)
-        c3.metric("Data quality score", f"{p.quality_score}/100")
-        c4.metric("Duplicate rows", f"{p.duplicates:,}")
-        l, r = st.columns(2)
-        with l:
-            st.markdown("**Findings**")
-            for f in p.findings or ["No notable patterns."]:
-                st.markdown(f"- {f}")
-        with r:
-            st.markdown("**Data-quality issues**")
-            for i in p.issues or ["None found ✅"]:
-                st.markdown(f"- {i}")
-        charts = auto_charts(store.tables[p.name])
-        cols = st.columns(2)
-        for i, fig in enumerate(charts):
-            cols[i % 2].plotly_chart(fig, width="stretch", key=f"ins{p.name}{i}")
-        with st.expander("Column profile"):
-            st.dataframe(p.columns, hide_index=True, width="stretch")
-        st.divider()
-    if profiles:
-        narrative = ss.get("narrative")
-        if llm and st.button("✍️ Write an executive summary with AI"):
-            facts = "\n".join(f"{p.name}: {p.rows} rows; findings: {p.findings}; issues: {p.issues}" for p in profiles)
-            with st.spinner("Writing…"):
-                narrative = llm.text(f"Write a concise executive summary (5-7 bullet points, plain text with '- ') of these "
-                                     f"dataset profiles for a business audience. Only use the facts given.\n{facts}", "summary")
-                ss.narrative = narrative
-        if narrative:
-            st.markdown(narrative)
-        st.download_button("📥 Download PDF insights report", pdf_report(profiles, narrative), "jarvis_insights_report.pdf",
-                           "application/pdf")
 
-# ---------------- document search ----------------
-with tab_search:
-    if not index.chunks:
-        st.info("Load documents to search them.")
-    else:
-        c1, c2 = st.columns([3, 1])
-        sq = c1.text_input("Search the documents", "How long is customer data kept after cancellation?" if ss.ws == "demo" else "")
-        method = c2.selectbox("Method", ["hybrid", "keyword", "dense"], help="hybrid = BM25 keywords + vector search, fused with RRF")
-        if sq:
-            for c, s in index.search(sq, 5, method):
-                st.markdown(f'<div class="src"><b>{c.source}, page {c.page}</b> · score {s:.4f}<br>{c.text}</div>',
-                            unsafe_allow_html=True)
-        st.caption(f"{len(index.chunks)} chunks indexed · embeddings: {index.mode}")
+@st.cache_data(show_spinner="Building the workbook", max_entries=8)
+def workbook_bytes(key: str, choices: tuple, focus_col, _df, _fixes, _an) -> bytes:
+    return handover.workbook(_df, _fixes, _an)
 
-# ---------------- quality ----------------
-with tab_quality:
-    st.subheader("How good is JARVIS? Measured, not claimed.")
-    res_path = ROOT / "jarvis" / "eval" / "results.json"
-    if not res_path.exists():
-        st.info("No evaluation results yet. Run `python -m jarvis.eval.run`.")
-    else:
-        res = json.loads(res_path.read_text())
+
+# ---------------- under the hood ----------------
+def hood_view():
+    st.header("Under the hood")
+    st.markdown(f"""
+| Step | What does the work |
+|---|---|
+| **Clean** | Eleven checks written in pandas. Each fix is a line of code; the app runs that same line and exports it. |
+| **Find** | Chi-squared or Kruskal-Wallis test per column, corrected for testing many columns, ranked by effect size (not by p-value). The strongest combined group is found on half the rows and measured on the other half. |
+| **Ask** | A reader that matches your words to columns and values and writes SQL, no AI needed. Harder questions go to Gemini, and its SQL passes a guard (one read-only SELECT, known tables, no file access) before DuckDB runs it. |
+| **Documents** | Keyword and vector search combined, answers must cite the page, uncited answers are refused. |
+| **Predict** | Gradient-boosted trees scored on unseen rows, permutation importance, personal characteristics off by default, a warning when a column looks like a leak. |
+| **Root cause** | Metric definitions in one YAML file, changes split into exact contributions per segment. |
+
+[Code on GitHub]({GH}) · Built by [Manasi Rawas](https://linkedin.com/in/manasi-rawas-analytics)
+""")
+    st.caption(f"AI model: {llm.name}. {ss.asked} of {MAX_QUESTIONS} AI questions used this session." if llm else "The AI is not connected. Everything except harder questions, document answers and the written summary works without it.")
+    path = ROOT / "jarvis" / "eval" / "results.json"
+    if path.exists():
+        res = json.loads(path.read_text())
         if "sql" in res:
+            st.subheader("How often the AI part is right")
             c = st.columns(5)
-            c[0].metric("Text-to-SQL accuracy", f"{res['sql']['execution_accuracy']:.0%}", help="Result matches the reference query")
-            c[1].metric("RAG answer accuracy", f"{res['rag']['answer_accuracy']:.0%}")
-            c[2].metric("Citation accuracy", f"{res['rag']['citation_accuracy']:.0%}")
-            c[3].metric("Correct refusals", f"{res['rag']['refusal_accuracy']:.0%}", help="Says 'not in the documents' instead of guessing")
-            c[4].metric("Routing accuracy", f"{res['routing']['accuracy']:.0%}")
-            st.caption(f"Model: {res.get('model')} · full run {res.get('generated_at_full')} · {res['cost']['llm_calls']} LLM calls · "
-                       f"median latency {res['cost']['median_latency_s']}s")
-        else:
-            st.info("The full LLM evaluation runs in GitHub Actions with the API key. Retrieval metrics below run offline.")
-        r = res["retrieval"]
-        st.markdown(f"**Retrieval** · {r['questions']} questions with a known answer page · embeddings: `{r['embeddings']}`")
-        st.dataframe(pd.DataFrame(r["methods"]).T.rename_axis("method").reset_index(), hide_index=True, width="stretch")
-        for k, label in (("sql", "Text-to-SQL cases"), ("rag", "RAG cases"), ("routing", "Routing cases"), ("follow_ups", "Follow-up cases")):
-            if k in res:
+            for box, (label, v) in zip(c, [("Text to SQL", res["sql"]["execution_accuracy"]), ("Document answers", res["rag"]["answer_accuracy"]), ("Citations", res["rag"]["citation_accuracy"]),
+                                           ("Correct refusals", res["rag"]["refusal_accuracy"]), ("Routing", res["routing"]["accuracy"])]):
+                box.metric(label, f"{v:.0%}")
+            st.caption(f"Measured on the Nimbus company with {res.get('model')}, {str(res.get('generated_at_full'))[:10]}: {len(res['sql']['cases'])} SQL, {len(res['rag']['cases'])} document and {len(res['routing']['cases'])} routing questions with known answers.")
+            for k, label in (("sql", "SQL questions"), ("rag", "Document questions")):
                 with st.expander(label):
                     st.dataframe(pd.DataFrame(res[k]["cases"]), hide_index=True, width="stretch")
-        st.caption("Golden set: 15 SQL questions with reference queries, 19 document questions (3 deliberately unanswerable), "
-                   "9 routing questions, 6 follow-ups. See `jarvis/eval/`.")
+    if index.chunks:
+        st.subheader("Search the documents")
+        q = st.text_input("Search for", "How long is customer data kept after cancellation?" if source == COMPANY else "")
+        if q:
+            for c, _ in index.search(q, 4, "hybrid"):
+                st.markdown(f'<div class="src"><b>{c.source}, page {c.page}</b><br>{ui.html.escape(c.text)}</div>', unsafe_allow_html=True)
 
-# ---------------- about ----------------
-with tab_about:
-    st.graphviz_chart("""
-digraph { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", fontname="Helvetica"];
- q [label="Question"]; r [label="Router\\n(data / docs / both)"];
- s [label="Text-to-SQL agent\\nschema-aware prompt\\nSQL guard + self-correction"]; d [label="DuckDB\\n(read-only)"];
- h [label="Hybrid retrieval\\nBM25 + vectors (FAISS)\\nRRF fusion"]; g [label="Grounded answer\\ncitations validated"];
- y [label="Synthesis\\nnumbers from data,\\nreasons from docs"]; a [label="Answer + chart\\n+ SQL + sources"];
- m [label="Follow-up\\nrewriter"]; k [label="Governed metrics\\n(YAML)"]; c [label="Root-cause\\nanalysis"];
- q -> m -> r; k -> s; k -> c; r -> c -> y; r -> s -> d -> y; r -> h -> g -> y; y -> a }""")
-    st.markdown("""
-**What's inside**
-- **Text-to-SQL agent:** the model sees the schema (types, example values, ranges) and returns structured output: SQL, a chart and its assumptions. Every query passes a **SQL guard** (one read-only SELECT, known tables only, no file or system functions, row limit). DuckDB external access is also disabled. Failed queries are sent back to the model with the error for **self-correction**.
-- **RAG with citations:** page-aware chunking; **hybrid retrieval** (BM25 with stemming + Gemini embeddings in a FAISS index, fused with Reciprocal Rank Fusion). Answers must cite sources; invented citations are dropped, and uncited answers are refused.
-- **Follow-up memory:** "what about Europe?" is rewritten into a full question from the last three turns before anything else runs. The app shows how it was understood.
-- **Governed metrics:** official definitions live in one YAML file. They go into the SQL prompt when a question names the metric, so "churn rate" always means the same thing.
-- **Root-cause analysis:** splits a change into exact segment contributions (rate and mix effects for ratios). Computed in SQL and pandas, not by the model.
-- **MCP server:** the same tools work inside Claude Desktop, Cursor and other MCP clients: `python -m jarvis.mcp_server`.
-- **Router:** sends each question to SQL, documents or both, and never to a source that isn't loaded.
-- **Evaluation:** a golden set measures text-to-SQL execution accuracy, retrieval hit@k/MRR, answer and citation accuracy, correct refusals and routing. It runs in CI.
-- **Auto insights:** works on any table, with no AI key needed: quality score, outliers, skew, correlations, charts and a PDF report.
 
-**Stack:** Python · Streamlit · Google Gemini (structured output, embeddings) · DuckDB · sqlglot · FAISS · rank-bm25 · Plotly · pytest · GitHub Actions
-""")
+{"Briefing": briefing, "Clean": clean_view, "Explore": explore_view, "Ask": ask_view, "Predict": predict_view, "Root cause": root_view, "Hand over": handover_view, "Under the hood": hood_view}[view]()

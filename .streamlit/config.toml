@@ -1,9 +1,18 @@
 [theme]
-primaryColor = "#4f46e5"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f6fb"
-textColor = "#0f172a"
-font = "sans serif"
+base = "dark"
+primaryColor = "#ffb454"
+backgroundColor = "#06191f"
+secondaryBackgroundColor = "#0b242c"
+textColor = "#e6f0ee"
+linkColor = "#ffb454"
+borderColor = "#1b4550"
+baseRadius = "4px"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
+headingFont = "'Chakra Petch':https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap, sans-serif"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap, monospace"
 
 [browser]
 gatherUsageStats = false
+
+[runner]
+magicEnabled = false

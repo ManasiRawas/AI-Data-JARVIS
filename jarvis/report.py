@@ -1,14 +1,12 @@
-"""Charts for SQL results, and the downloadable PDF insights report."""
+"""Charts for the results of model-written SQL."""
 from __future__ import annotations
-
-import io
-from datetime import datetime
 
 import pandas as pd
 import plotly.express as px
 
-from .profiling import PALETTE, Profile
 from .sql_agent import ChartSpec
+
+PALETTE = ["#c9822a", "#2aa79b", "#6f8fe8"]
 
 
 def chart_for(df: pd.DataFrame, spec: ChartSpec):
@@ -33,33 +31,3 @@ def chart_for(df: pd.DataFrame, spec: ChartSpec):
            "pie": lambda: px.pie(df, names=x, values=y, **kw)}.get(t, lambda: px.bar(df, x=x, y=y, color=color, **kw))()
     fig.update_layout(margin=dict(l=10, r=10, t=50, b=10), height=380, template="plotly_white")
     return fig
-
-
-def pdf_report(profiles: list[Profile], narrative: str | None = None) -> bytes:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.lib.units import cm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
-
-    buf = io.BytesIO()
-    ss = getSampleStyleSheet()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, title="JARVIS insights report")
-    flow = [Paragraph("JARVIS - Automated Insights Report", ss["Title"]),
-            Paragraph(f"Generated {datetime.now():%d %b %Y %H:%M}", ss["Normal"]), Spacer(1, 10)]
-    if narrative:
-        flow += [Paragraph("Executive summary", ss["Heading2"])]
-        flow += [Paragraph(p.replace("**", ""), ss["BodyText"]) for p in narrative.split("\n") if p.strip()]
-    for p in profiles:
-        flow += [Paragraph(f"Table: {p.name}", ss["Heading2"]),
-                 Paragraph(f"{p.rows:,} rows × {p.cols} columns · data quality score {p.quality_score}/100", ss["Normal"]),
-                 Spacer(1, 6)]
-        if p.findings:
-            flow += [Paragraph("Findings", ss["Heading3"])] + [Paragraph("• " + f.replace("`", ""), ss["BodyText"]) for f in p.findings]
-        if p.issues:
-            flow += [Paragraph("Data-quality issues", ss["Heading3"])] + [Paragraph("• " + i.replace("`", ""), ss["BodyText"]) for i in p.issues]
-        t = p.columns[["column", "type", "missing_pct", "unique"]].astype(str).values.tolist()
-        flow += [Spacer(1, 6), Table([["Column", "Type", "Missing %", "Unique"]] + t, hAlign="LEFT",
-                                     style=[("GRID", (0, 0), (-1, -1), 0.3, "#aaaaaa"), ("BACKGROUND", (0, 0), (-1, 0), "#e0e7ff"),
-                                            ("FONTSIZE", (0, 0), (-1, -1), 8)]), Spacer(1, 12)]
-    doc.build(flow)
-    return buf.getvalue()

@@ -9,9 +9,8 @@ from jarvis.documents import Chunk, DocIndex, chunk_pages, tokenize
 from jarvis.eval.run import load_demo, results_match
 from jarvis.llm import FakeLLM
 from jarvis.orchestrator import answer, heuristic_route
-from jarvis.profiling import profile
 from jarvis.rag_agent import ask_docs
-from jarvis.report import chart_for, pdf_report
+from jarvis.report import chart_for
 from jarvis.sql_agent import ChartSpec, ask_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,21 +147,11 @@ def test_router_never_picks_missing_source(demo):
 
 
 # ---------- profiling, charts, report, eval helpers ----------
-def test_profile_flags_quality_issues():
-    df = pd.DataFrame({"a": [1, 1, 1, 1000] * 10, "b": ["x"] * 40, "c": [None] * 30 + [1] * 10})
-    p = profile("t", df)
-    assert any("single value" in i for i in p.issues) and any("missing" in i for i in p.issues) and p.quality_score < 100
-
 
 def test_chart_ignores_hallucinated_columns():
     df = pd.DataFrame({"region": ["A", "B"], "n": [1, 2]})
     assert chart_for(df, ChartSpec(type="bar", x="does_not_exist", y="n")) is not None
 
-
-def test_pdf_report_builds(demo):
-    store, _ = demo
-    pdf = pdf_report([profile(n, d) for n, d in store.tables.items()], "Summary line")
-    assert pdf[:4] == b"%PDF"
 
 
 def test_results_match_ignores_names_and_order():

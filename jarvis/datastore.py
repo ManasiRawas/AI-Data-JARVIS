@@ -141,7 +141,16 @@ class DataStore:
 def read_table(path_or_buffer, filename: str | None = None) -> pd.DataFrame:
     name = (filename or str(path_or_buffer)).lower()
     if name.endswith((".xlsx", ".xls")):
-        return pd.read_excel(path_or_buffer)
-    if name.endswith(".parquet"):
-        return pd.read_parquet(path_or_buffer)
-    return pd.read_csv(path_or_buffer, sep=None, engine="python")
+        df = pd.read_excel(path_or_buffer)
+    elif name.endswith(".parquet"):
+        df = pd.read_parquet(path_or_buffer).reset_index(drop=True)
+    else:
+        df = pd.read_csv(path_or_buffer, sep=None, engine="python")
+    if not df.columns.is_unique:  # a repeated header would make a column ambiguous
+        seen: dict[str, int] = {}
+        names = []
+        for c in map(str, df.columns):
+            seen[c] = seen.get(c, 0) + 1
+            names.append(c if seen[c] == 1 else f"{c}_{seen[c]}")
+        df.columns = names
+    return df

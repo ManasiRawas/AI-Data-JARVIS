@@ -1,128 +1,97 @@
-# JARVIS · AI Data Analyst
+# JARVIS, the data analyst's assistant
 
-**Ask questions about your data and your documents in plain English.** JARVIS writes and runs SQL on your tables, answers from your PDFs with page citations, and combines the two when a question needs both, such as *"Why did churn rise in Q3, and does the data back up the board report?"*. Every answer shows its working: the SQL, the result, a chart and the exact source passages.
+**Give it a table. It checks the data, fixes it with your approval, tells you what matters, answers questions, tests whether the outcome can be predicted, and hands over the work as a report, a workbook and a notebook that reruns.**
 
-**▶ Live app:** https://ai-data-jarvis-ew4nkkyz7e2bgj9iwxysh4.streamlit.app · Built by [Manasi Rawas](https://linkedin.com/in/manasi-rawas-analytics)
+**[Open the live app](https://ai-data-jarvis-ew4nkkyz7e2bgj9iwxysh4.streamlit.app)** · Built by [Manasi Rawas](https://linkedin.com/in/manasi-rawas-analytics) · ![CI](https://github.com/ManasiRawas/AI-Data-JARVIS/actions/workflows/ci.yml/badge.svg)
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white) ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black) ![FAISS](https://img.shields.io/badge/FAISS-0467DF) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![CI](https://github.com/ManasiRawas/AI-Data-JARVIS/actions/workflows/ci.yml/badge.svg)
+![Briefing](docs/screenshots/briefing.png)
 
-| Live answer: data + documents, with the SQL result checked against the board report | Auto insights on any table |
-|---|---|
-| ![answer](docs/screenshots/answer.png) | ![insights](docs/screenshots/insights.png) |
+The ring is the dataset: one arc per column, as long as the column is filled in, coloured by whether it can be used. Press the button and JARVIS reads the briefing aloud.
+
+## Why I built it
+
+Most of an analyst's day goes on the same steps: open a file, find out what is wrong with it, clean it, look for what stands out, answer follow-up questions, write it up. The first version of this project (June 2026) showed a CSV's basic statistics. This one does the whole routine, and every step can be checked.
 
 ## What it does
 
-| Capability | How it works |
-|---|---|
-| **Text-to-SQL** | The model gets a schema summary (types, example values, ranges) and returns structured output: SQL, a chart and its assumptions. The query runs in DuckDB and the answer is written **only from the returned rows**, so numbers are never invented. |
-| **Safe SQL by design** | Every model-written query passes a **SQL guard** built on sqlglot: exactly one read-only `SELECT`, known tables only, no file/system functions (`read_csv`, `getenv`, ...), no `COPY`/`ATTACH`/`PRAGMA`, plus an automatic row limit. DuckDB external access is also disabled at engine level. |
-| **Self-correction** | If a query fails, the error goes back to the model, which writes a corrected query (up to 2 retries). The app shows the failed attempts. |
-| **RAG with citations** | PDFs, DOCX, TXT and Markdown are split into page-aware chunks. **Hybrid retrieval** combines BM25 (with stemming) and vector search (Gemini embeddings in a FAISS index), fused with **Reciprocal Rank Fusion**. Answers must cite sources: invented citation ids are dropped, and uncited answers are refused. Retrieved text is wrapped as data, a basic prompt-injection defence. |
-| **Follow-up questions** | "What about Europe?" is rewritten into a full question from the last three turns, before routing. SQL, retrieval and caching then work on a standalone question. The app shows how the question was understood. A model call is spent only when a question looks like a follow-up. |
-| **Governed metrics** | Official definitions live in `data/demo/metrics.yaml`. When a question names a metric, its definition goes into the SQL prompt, so "churn rate" means the same thing in every answer. |
-| **Root-cause analysis** | "Why did churn rise in Q3?" triggers an exact split of the change by every dimension and pair of dimensions, with rate and mix effects separated for ratios. It is arithmetic, so the parts add up to the real change, and the model is not asked for SQL. The documents then supply the reason. Works without an AI key. |
-| **MCP server** | `python -m jarvis.mcp_server` exposes five read-only tools to Claude Desktop, Cursor and other MCP clients, behind the same SQL guard. |
-| **Router** | Sends each question to SQL, documents, both, or a general reply, and never to a source that isn't loaded. "Both" answers take the numbers from the data and the reasons from the documents, and say where they agree or conflict. |
-| **Auto insights** | Works on any table with no AI key: data-quality score, missing values, duplicates, outliers, skew, correlations, automatic charts, an AI executive summary and a **PDF report**. |
-| **Evaluation** | A golden test set measures text-to-SQL **execution accuracy**, retrieval **hit@k / MRR**, answer and **citation accuracy**, **correct refusals** on unanswerable questions, and routing accuracy. It runs in GitHub Actions and is shown on the app's Quality page. |
-| **Guardrails for a public demo** | Per-session question limit, a cache for repeated demo questions, a model fallback chain on rate limits, and a usage log (model, latency, tokens). |
+| Step | What you get | How it works |
+|---|---|---|
+| **Briefing** | The condition of the data and the findings that matter most for one column you choose | Chi-squared or Kruskal-Wallis test per column, corrected for multiple testing, ranked by **effect size**. The strongest combined group is found on half the rows and measured on the other half. Also says what is safe to ignore. |
+| **Clean** | Proposed fixes with the reason, the code and before/after values. You switch off what you disagree with | Eleven checks: names, stray spaces, placeholders, duplicate spellings, broken ranges, numbers and dates stored as text, duplicates, constant columns, slipped decimals, blanks, extremes. Blanks are labelled, never guessed. |
+| **Explore** | Any measure split by any column or two, with filters, trend and spread | Plotly |
+| **Ask** | Plain-English questions with the SQL and the reading shown | A reader matches your words to columns and values and writes SQL, **no AI needed**. Harder questions go to Gemini, whose SQL must pass a guard. |
+| **Predict** | Whether the outcome can be predicted, from what, and a case to try | Gradient boosting scored on unseen rows, permutation importance, leak warning, personal characteristics off by default |
+| **Hand over** | HTML report, Excel workbook, Jupyter notebook, cleaning script, clean CSV | The exported code is the code the app ran. A test executes the notebook and checks that it gives the same model score. |
 
-## Architecture
+| Clean | Predict |
+|---|---|
+| ![Clean](docs/screenshots/clean.png) | ![Predict](docs/screenshots/predict.png) |
+
+| Findings in a messy export | Ask, without AI |
+|---|---|
+| ![Orders](docs/screenshots/orders.png) | ![Ask](docs/screenshots/ask.png) |
+
+## What it finds in the example data
+
+**Data scientists changing jobs** ([Kaggle, CC0](https://www.kaggle.com/arashnic/hr-analytics-job-change-of-data-scientists), 19,158 people, 25% looking to change):
+- 55% of people from the least developed cities are looking, against 10% from the most developed.
+- 41% of people who left company size blank are looking, against 25% overall. Filling those blanks with the most common value would have erased this.
+- Training hours make no meaningful difference.
+- The model ranks people correctly 80% of the time (AUC 0.80). Its top 30% holds 69% of those looking.
+
+**Online orders** (invented, 6,048 rows, with export problems and three patterns planted on purpose): JARVIS finds the jump in returns in the last month, late deliveries and Footwear. The tests check this.
+
+**Nimbus** (invented company, 3 tables and 6 PDFs): questions that need several tables or the documents, plus **root cause** on governed metrics.
+
+## Design decisions
+
+- **It works without AI.** Cleaning, findings, most questions, prediction and exports are ordinary code. When Gemini is busy or missing, JARVIS says so and still answers what it can.
+- **It shows its reading.** Every answer says how the question was understood and which words were not used.
+- **One source of truth for cleaning.** A fix is a line of pandas. The app runs that line and exports the same line.
+- **Rejecting a fix has consequences.** Later checks look at the table your choices produce, so the proposals stay consistent.
+- **Association, not cause.** The app says so where it matters.
 
 ```mermaid
 flowchart LR
-  Q[Question] --> M[Follow-up rewriter] --> R{Router}
-  K[Governed metrics<br/>YAML] --> S
-  K --> C[Root-cause analysis<br/>exact contributions]
-  R -->|why + metric + period| C --> Y
-  R -->|data| S[Text-to-SQL agent<br/>schema prompt · structured output]
-  S --> G[SQL guard<br/>sqlglot] --> D[(DuckDB<br/>read-only)]
-  D -- error --> S
-  R -->|docs| H[Hybrid retrieval<br/>BM25 + FAISS vectors · RRF]
-  H --> A[Grounded answer<br/>validated citations]
-  R -->|both| S & H
-  D --> Y[Synthesis<br/>numbers from data · reasons from docs]
-  A --> Y --> O[Answer + chart + SQL + sources]
+  F[File] --> C[Clean<br/>11 checks, you approve] --> A[Findings<br/>tests + effect size]
+  C --> Q{Question}
+  Q -->|understood| L[Local reader<br/>words to SQL] --> G[SQL guard] --> D[(DuckDB)]
+  Q -->|harder| M[Gemini<br/>SQL + documents] --> G
+  C --> P[Model<br/>unseen rows]
+  A & D & P --> H[Report, Excel, notebook]
 ```
 
-## Demo workspace
+## The AI part, measured
 
-The app opens on **Nimbus Analytics**, a fictional B2B SaaS company built for this project (`jarvis/demo/build_demo.py`):
-- **Tables:** `customers` (1,400), `invoices` (16,912), `support_tickets` (7,523)
-- **Documents (6 PDFs):** metrics handbook, pricing and refund policy, customer success playbook, security and data policy, Q2 and Q3 2026 board reports
+On the Nimbus questions with known answers (`gemini-3.5-flash-lite`, 14 December 2026): text-to-SQL 93% (14 of 15), document answers, citations, refusals of unanswerable questions and routing 100%. That run came before the governed-metric changes of 23 December. Details in `jarvis/eval/results.json` and on the app's **Under the hood** page.
 
-The board reports' numbers are computed from the generated data, so the documents and the tables tell one consistent story: after a Starter price rise and an APAC support staffing gap, churn doubled in Q3. That's what makes "data + documents" questions meaningful. Switch to **My own files** in the sidebar to upload your own CSV/Excel/Parquet tables and PDF/DOCX/TXT documents.
+Model-written SQL must be one read-only `SELECT` on known tables, with no file or system functions; DuckDB's external access is switched off as well. Document answers must cite a page or they are refused. Questions about a governed metric use its exact definition instead of model-written SQL.
 
-## Evaluation
+## Limits
 
-Measured on the live model (`gemini-3.5-flash-lite`, free tier) by the `LLM evaluation` workflow; full per-question results are in `jarvis/eval/results.json` and on the app's **Quality** page.
-
-| Metric | Result |
-|---|---|
-| Text-to-SQL execution accuracy | **93%** (14/15; the one miss returned the right counts keyed by quarter start date instead of quarter number, and is still graded as a miss) |
-| RAG answer accuracy | **100%** of answerable document questions contain the expected facts |
-| Citation accuracy | **100%** cite the correct document |
-| Correct refusals | **100%** of deliberately unanswerable questions get "not in the documents" instead of a guess |
-| Routing accuracy | **100%** (data / documents / both / general) |
-| Retrieval hit@1 / MRR (hybrid, Gemini embeddings) | **100% / 1.00** (dense alone: 94% / 0.97) |
-| Cost of a full run | 78 model calls, ~33k input tokens, median 0.6 s per call |
-
-Golden set: 15 SQL questions with reference queries, 19 document questions (3 deliberately unanswerable), 9 routing questions (`jarvis/eval/golden.py`). SQL is graded by **execution accuracy**: the generated query's result must match the reference query's result, ignoring column names and row order.
-
-The table above was measured before governed metrics and follow-ups were added. The harness now also scores 6 follow-up rewrites, and the next `LLM evaluation` run refreshes every figure.
-
-### A check on the root-cause analysis
-
-Asked why churn rose in Q3 2026, it computes 3.9% to 8.1% (84 of 1,032 customers), the same figures as the board report PDF. APAC accounts for 65% of the rise with 21% of the customer base. Tests check that contributions add up exactly for all four metrics and every split, and that a planted cause is found.
-
-## Use it from Claude Desktop or Cursor
-
-```json
-{
-  "mcpServers": {
-    "jarvis": {
-      "command": "python",
-      "args": ["-m", "jarvis.mcp_server"],
-      "cwd": "/path/to/AI-Data-JARVIS",
-      "env": {"PYTHONPATH": "/path/to/AI-Data-JARVIS"}
-    }
-  }
-}
-```
-
-Install with `pip install -r requirements-mcp.txt`, and set `command` to the Python of that environment. Set `JARVIS_DATA` and `JARVIS_DOCS` to use your own folders. Tools: `list_tables`, `run_sql`, `search_documents`, `list_metrics`, `explain_change`.
+- The local reader handles one table: counts, averages, totals, shares, rankings, filters, trends and correlations.
+- Two-value and number columns can be studied. Outcomes with three or more categories cannot yet.
+- Findings use at most 100,000 rows and the model 40,000, picked at random.
 
 ## Run it
 
 ```bash
 pip install -r requirements-dev.txt
-export GEMINI_API_KEY=...          # free key from aistudio.google.com (optional: without it, profiling and search still work)
-streamlit run app.py
-pytest -q                          # 59 tests, including the UI; uses a scripted LLM, no key needed
-python -m jarvis.eval.run          # full evaluation (or --offline for retrieval only)
+streamlit run app.py            # set GEMINI_API_KEY for the AI part (optional)
+pytest -q                       # 77 tests, no key needed
+python -m jarvis.mcp_server     # the company tools inside Claude Desktop, Cursor and other MCP clients
 ```
 
-On Streamlit Community Cloud, add `GEMINI_API_KEY` under **App settings → Secrets**. For the scheduled evaluation, add the same key as a GitHub Actions secret.
-
-## Project layout
 ```
-app.py                    Streamlit UI (Ask, Root cause, Auto insights, Document search, Quality, How it works)
-jarvis/llm.py             Gemini client: structured output, fallback models, embeddings, usage log; FakeLLM for tests
-jarvis/datastore.py       DuckDB store + SQL guard
-jarvis/sql_agent.py       text-to-SQL with self-correction
-jarvis/documents.py       loaders, page-aware chunking, BM25 + FAISS hybrid retrieval with RRF
-jarvis/rag_agent.py       cited answers with citation validation and refusals
-jarvis/orchestrator.py    router + data/document synthesis
-jarvis/memory.py          follow-up questions -> standalone questions
-jarvis/metrics.py         governed metric definitions and period parsing
-jarvis/drivers.py         root-cause analysis
-jarvis/mcp_server.py      MCP server (read-only tools)
-jarvis/profiling.py       automatic profiling and charts
-jarvis/report.py          result charts and the PDF report
-jarvis/eval/              golden set and evaluation harness
-jarvis/demo/              demo data + document generator
-tests/                    unit, pipeline and UI tests
+app.py                  the app
+jarvis/cleaning.py      problems, fixes, exported script
+jarvis/findings.py      tests, effect sizes, strongest group, trends
+jarvis/ask_local.py     plain English to SQL without AI
+jarvis/predict.py       model, importance, leak check
+jarvis/handover.py      report, workbook, notebook
+jarvis/ui.py            the ring and the visual style
+jarvis/{sql_agent,rag_agent,orchestrator,documents,llm}.py   the AI part
+jarvis/{metrics,drivers}.py   governed metrics and root cause
+data/samples/           example tables and the script that builds the messy one
+tests/                  engine, app and exported-code tests
 ```
-
----
-Built by **Manasi Rawas** · [LinkedIn](https://linkedin.com/in/manasi-rawas-analytics) · [GitHub](https://github.com/ManasiRawas)
