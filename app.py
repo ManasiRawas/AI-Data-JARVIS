@@ -265,7 +265,7 @@ def briefing():
         st.markdown(f'<p class="say">{bold(ui.pretty(head))}</p><p class="say">{bold(state)}</p><p class="say">{bold(ui.pretty(about))}</p>', unsafe_allow_html=True)
         if options:
             st.selectbox("What do you want to understand?", options, index=options.index(focus.column), key=f"focus:{key}",
-                         format_func=lambda c: ui.pretty(f"{c} (who {info['phrase'].removeprefix('are ').removeprefix('have ')})" if c == info.get("focus") and noun in ("people", "customers") else c),
+                         format_func=lambda c: ui.pretty(f"{c}: {info['phrase'].removeprefix('are ').removeprefix('have ')}" if c == info.get("focus") and info["phrase"].split()[-1] != c else c),
                          help="Everything JARVIS finds, charts and predicts is about this column.")
         b1, b2 = st.columns(2)
         b1.button(f"Review the {len(fixed)} fixes" if fixed else "Check the data", on_click=go_to, args=("Clean",), width="stretch")
