@@ -1,20 +1,42 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style><canvas id="c" aria-hidden="true"></canvas>
 <script>
-// White sparkles behind the whole page. They drift, twinkle, lean away from the pointer and scatter on a click.
-const post=(type,x)=>parent.postMessage({isStreamlitMessage:true,type,...x},'*'),c=document.getElementById('c'),g=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
-let W=0,H=0,d=1,P=[],mx=-1e4,my=-1e4,px=0,py=0,old=0,B=[],star
-function fit(){d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';const n=Math.min(260,Math.round(W*H/6200));while(P.length<n)P.push({x:Math.random(),y:Math.random(),z:Math.random()**1.7,p:Math.random()*7,s:.4+Math.random()*1.6,ox:0,oy:0,vx:0,vy:0,big:Math.random()<.13});P.length=n
- star=document.createElement('canvas');star.width=star.height=64;const s=star.getContext('2d'),r=s.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.12,'rgba(235,245,255,.75)');r.addColorStop(.35,'rgba(60,150,255,.22)');r.addColorStop(1,'rgba(20,110,255,0)');s.fillStyle=r;s.fillRect(0,0,64,64)}
-function draw(t){const dt=Math.min(.05,(t-old)/1000);old=t;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';const T=t/1000,cx=mx<-9e3?0:mx/W-.5,cy=mx<-9e3?0:my/H-.5;px+=(cx-px)*.04;py+=(cy-py)*.04;const near=[]
- for(const q of P){q.y-=dt*(.003+.012*q.z);if(q.y<-.05){q.y=1.05;q.x=Math.random()}const X=q.x*W-px*70*q.z+Math.sin(T*.25+q.p)*10*q.z,Y=q.y*H-py*50*q.z,dx=X+q.ox-mx,dy=Y+q.oy-my,D=Math.hypot(dx,dy)||1;if(D<130){const f=(1-D/130)*260*dt;q.vx+=dx/D*f;q.vy+=dy/D*f}q.vx=(q.vx-q.ox*1.6*dt)*.96;q.vy=(q.vy-q.oy*1.6*dt)*.96;q.ox+=q.vx*60*dt;q.oy+=q.vy*60*dt
-  const x=X+q.ox,y=Y+q.oy,tw=.5+.5*Math.sin(T*q.s*1.5+q.p),a=(.22+.78*q.z)*(.3+.7*tw),r=(3+9*q.z)*(q.big?1.7:1);g.globalAlpha=a;g.drawImage(star,x-r,y-r,r*2,r*2)
-  if(q.big&&tw>.72){const l=(5+15*q.z)*(tw-.72)/.28;g.globalAlpha=a*.9;g.strokeStyle='#fff';g.lineWidth=.9;g.beginPath();g.moveTo(x-l,y);g.lineTo(x+l,y);g.moveTo(x,y-l);g.lineTo(x,y+l);g.stroke()}
-  if(Math.hypot(x-mx,y-my)<210)near.push([x,y])}
- g.lineWidth=.8;for(let i=0;i<near.length;i++){const [x,y]=near[i],D=Math.hypot(x-mx,y-my);g.globalAlpha=.42*(1-D/210);g.strokeStyle='#2e9bff';g.beginPath();g.moveTo(mx,my);g.lineTo(x,y);g.stroke()}
- B=B.filter(b=>(b.l-=dt)>0);for(const b of B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.97;b.vy=b.vy*.97+30*dt;const r=5*b.l+2;g.globalAlpha=Math.min(1,b.l*1.6);g.drawImage(star,b.x-r,b.y-r,r*2,r*2)}
- g.globalAlpha=1;if(!document.hidden)calm?setTimeout(()=>requestAnimationFrame(draw),1200):requestAnimationFrame(draw)}
+// The world behind the page: code rain, a circuit floor with a glowing horizon, and white sparkles.
+// Whatever stands still is painted once. Sparkles lean away from the pointer and scatter on a click.
+const post=(type,x)=>parent.postMessage({isStreamlitMessage:true,type,...x},'*'),c=document.getElementById('c'),g=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random,TAU=Math.PI*2
+let W=0,H=0,d=1,HZ=0,P=[],C=[],T=[],B=[],mx=-1e4,my=-1e4,old=0,back,star,dot,glyph=[]
+const make=(w,h)=>{const k=document.createElement('canvas');k.width=Math.max(1,w);k.height=Math.max(1,h);return k}
+function blob(stops){const k=make(64,64),s=k.getContext('2d'),r=s.createRadialGradient(32,32,0,32,32,32);for(const [o,v] of stops)r.addColorStop(o,v);s.fillStyle=r;s.fillRect(0,0,64,64);return k}
+const len=p=>{let s=0;const a=[0];for(let i=1;i<p.length;i++){s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);a.push(s)}return a}
+const along=(t,s)=>{const {p,a}=t;let i=1;while(i<p.length-1&&a[i]<s)i++;const f=Math.min(1,(s-a[i-1])/((a[i]-a[i-1])||1));return[p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f]}
+const floor=(x,z)=>{const s=1/z;return[W/2+x*W*.5*s,HZ+(H-HZ)*1.02*s]}           // x -1..1 at the front edge, z 1 (near) and up (far)
+function traces(){T=[]
+ for(let i=0;i<78;i++){let x=(R()-.5)*9,z=1+R()*R()*9;const q=[[x,z]];for(let j=0,n=2+R()*4|0;j<n;j++){if(j%2)x+=(R()-.5)*1.5;else z=Math.max(1,z+(R()-.45)*2.4);q.push([x,z])}const p=[];q.forEach((v,j)=>{if(j){const u=q[j-1];for(let s=1;s<=5;s++)p.push(floor(u[0]+(v[0]-u[0])*s/5,u[1]+(v[1]-u[1])*s/5))}else p.push(floor(...v))});T.push({p,a:len(p),near:1/q[0][1],floor:true})}
+ for(const side of [0,1])for(let i=0;i<13;i++){const X=x=>side?W-x:x,b=8+i*W*.0125,y0=R()*H*.25,y1=HZ*(.42+R()*.25),k=18+R()*36,p=[[X(b),y0],[X(b),y1],[X(b+k),y1+k],[X(b+k),HZ*(.86+R()*.12)]];T.push({p,a:len(p),near:.5,floor:false})}}
+function paint(){back=make(W*d,H*d);const s=back.getContext('2d');s.scale(d,d);let l=s.createLinearGradient(0,0,0,H);l.addColorStop(0,'#000308');l.addColorStop(.38,'#000a1b');l.addColorStop(HZ/H-.03,'#02255a');l.addColorStop(HZ/H,'#063f8c');l.addColorStop(HZ/H+.05,'#032a66');l.addColorStop(1,'#000a1c');s.fillStyle=l;s.fillRect(0,0,W,H)
+ s.globalCompositeOperation='lighter';s.save();s.translate(W/2,HZ);s.scale(W*.62,H*.36);l=s.createRadialGradient(0,0,0,0,0,1);l.addColorStop(0,'rgba(30,182,250,.62)');l.addColorStop(.3,'rgba(19,132,241,.32)');l.addColorStop(1,'rgba(4,60,160,0)');s.fillStyle=l;s.fillRect(-1,-1,2,2);s.restore()
+ // racks of lights down both sides
+ for(const side of [0,1])for(let col=0;col<7;col++)for(let y=0;y<46;y++){if(R()<.45)continue;const f=1-col/8,x=col*W*.012+4,yy=HZ-(HZ*.62*f)+y*(HZ*.62*f+(H-HZ)*.5*f)/46;s.globalAlpha=(.1+R()*.5)*f;s.fillStyle=R()>.86?'#90f8ff':'#1384f1';s.fillRect(side?W-x-7:x,yy,R()>.8?7:3,1.6)}
+ // circuits
+ s.lineCap='square';for(const t of T){s.globalAlpha=t.floor?Math.min(.85,.14+t.near*.7):.42;s.strokeStyle=R()>.6?'#33c6ff':'#1384f1';s.lineWidth=t.floor?.5+t.near*1.5:1;s.beginPath();t.p.forEach((v,i)=>i?s.lineTo(...v):s.moveTo(...v));s.stroke();for(const e of [t.p[0],t.p[t.p.length-1]]){const r=t.floor?3+9*t.near:6;s.globalAlpha=.8;s.drawImage(dot,e[0]-r,e[1]-r*(t.floor?.5:1),r*2,r*(t.floor?1:2))}}
+ s.globalAlpha=1;l=s.createLinearGradient(0,0,W,0);l.addColorStop(0,'rgba(89,223,255,0)');l.addColorStop(.5,'rgba(190,250,255,1)');l.addColorStop(1,'rgba(89,223,255,0)');s.fillStyle=l;s.shadowColor='#1eb6fa';s.shadowBlur=26*d;s.fillRect(0,HZ-1,W,2)}
+function digits(){glyph=[];for(const v of ['0','1']){const row=[];for(const col of ['#0d58c3','#1384f1','#59dfff','#e8fdff']){const k=make(48,64),s=k.getContext('2d');s.font='600 40px "IBM Plex Mono",Consolas,Menlo,monospace';s.textAlign='center';s.textBaseline='middle';s.shadowColor='#1384f1';s.shadowBlur=col==='#0d58c3'?0:12;s.fillStyle=col;s.fillText(v,24,33);row.push(k)}glyph.push(row)}}
+function fit(){d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;if(W<2||H<2)return;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';HZ=H*.74
+ star=blob([[0,'rgba(255,255,255,1)'],[.12,'rgba(235,250,255,.75)'],[.35,'rgba(30,150,250,.22)'],[1,'rgba(19,132,241,0)']]);dot=blob([[0,'rgba(220,252,255,1)'],[.2,'rgba(51,211,251,.8)'],[1,'rgba(19,132,241,0)']]);digits();traces();paint()
+ P=[];for(let i=0,n=Math.min(170,W*H/9000);i<n;i++)P.push({x:R(),y:R(),z:R()**1.7,p:R()*7,s:.4+R()*1.6,ox:0,oy:0,vx:0,vy:0,big:R()<.14})
+ C=[];for(let x=10;x<W;x+=15+R()*24){const z=R()**1.6,h=11+17*z,n=8+R()*20|0;C.push({x,z,h,n,y:R()*H*1.4-H*.4,v:(16+70*z)*(.7+R()*.6),b:Array.from({length:n},()=>R()<.5?0:1)})}}
+function draw(t){const dt=Math.min(.06,(t-old)/1000);if(dt<.03&&!calm){requestAnimationFrame(draw);return}old=t;if(!back){requestAnimationFrame(draw);return}const S=t/1000
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(back,0,0);g.globalCompositeOperation='lighter';g.setTransform(d,0,0,d,0,0)
+ for(const k of C){k.y+=k.v*dt;if(k.y-k.n*k.h>H){k.y=-R()*H*.3;k.v=(16+70*k.z)*(.7+R()*.6)}if(R()<dt*5)k.b[R()*k.n|0]^=1;const w=k.h*.75;for(let i=0;i<k.n;i++){const y=k.y-i*k.h;if(y<-k.h||y>H)continue;const f=1-i/k.n,near=Math.max(0,1-Math.hypot(k.x-mx,y-my)/150);g.globalAlpha=Math.min(1,(.1+.5*k.z)*f*(y>HZ?.5:1)+near*.6);g.drawImage(glyph[k.b[i]][i===0&&k.z>.3?3:near>.25?2:k.z>.55&&i<4?2:k.z>.22?1:0],k.x-w/2,y,w,k.h)}}
+ // pulses running along the circuits
+ T.forEach((t,i)=>{if(i%2)return;const L=t.a[t.a.length-1],s=(S*(t.floor?40+150*t.near:70)+i*97)%(L+160);if(s>L)return;const [x,y]=along(t,s),r=t.floor?4+13*t.near:8;g.globalAlpha=.95;g.drawImage(dot,x-r,y-r*(t.floor?.6:1),r*2,r*(t.floor?1.2:2))})
+ g.globalAlpha=.16+.1*Math.sin(S*1.3);g.drawImage(dot,W*.12,HZ-H*.13,W*.76,H*.26)
+ for(const q of P){q.y-=dt*(.003+.012*q.z);if(q.y<-.05){q.y=1.05;q.x=R()}const X=q.x*W+Math.sin(S*.25+q.p)*10*q.z,Y=q.y*H,dx=X+q.ox-mx,dy=Y+q.oy-my,D=Math.hypot(dx,dy)||1;if(D<130){const f=(1-D/130)*260*dt;q.vx+=dx/D*f;q.vy+=dy/D*f}q.vx=(q.vx-q.ox*1.6*dt)*.93;q.vy=(q.vy-q.oy*1.6*dt)*.93;q.ox+=q.vx*60*dt;q.oy+=q.vy*60*dt
+  const x=X+q.ox,y=Y+q.oy,tw=.5+.5*Math.sin(S*q.s*1.5+q.p),a=(.25+.75*q.z)*(.3+.7*tw),r=(3+8*q.z)*(q.big?1.7:1);g.globalAlpha=a;g.drawImage(star,x-r,y-r,r*2,r*2)
+  if(q.big&&tw>.72){const l=(5+15*q.z)*(tw-.72)/.28;g.globalAlpha=a*.9;g.strokeStyle='#fff';g.lineWidth=.9;g.beginPath();g.moveTo(x-l,y);g.lineTo(x+l,y);g.moveTo(x,y-l);g.lineTo(x,y+l);g.stroke()}}
+ B=B.filter(b=>(b.l-=dt)>0);for(const b of B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.95;b.vy=b.vy*.95+30*dt;g.globalAlpha=Math.min(1,b.l*1.6);if(b.g!=null)g.drawImage(glyph[b.g][3],b.x-8,b.y-11,16,21);else{const r=5*b.l+2;g.drawImage(star,b.x-r,b.y-r,r*2,r*2)}}
+ g.globalAlpha=1;if(!document.hidden)calm?setTimeout(()=>requestAnimationFrame(draw),1500):requestAnimationFrame(draw)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(draw)})
 // The page is on the same address, so the sky can follow its pointer without covering anything.
-try{const D=parent.document,off=new AbortController(),o={signal:off.signal,passive:true};D.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},o);D.addEventListener('pointerleave',()=>{mx=my=-1e4},o);D.addEventListener('pointerdown',e=>{if(calm)return;for(let i=0;i<22;i++){const a=Math.random()*7,v=60+Math.random()*230;B.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.4+Math.random()*.7})}},o);addEventListener('pagehide',()=>off.abort())}catch{}
+try{const D=parent.document,off=new AbortController(),o={signal:off.signal,passive:true};D.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},o);D.addEventListener('pointerleave',()=>{mx=my=-1e4},o);D.addEventListener('pointerdown',e=>{if(calm)return;for(let i=0;i<26;i++){const a=R()*7,v=60+R()*230;B.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.4+R()*.7,g:i%2?null:R()<.5?0:1})}},o);addEventListener('pagehide',()=>off.abort())}catch{}
 addEventListener('resize',fit);fit();post('streamlit:componentReady',{apiVersion:1});post('streamlit:setFrameHeight',{height:1});requestAnimationFrame(draw)
 </script></html>

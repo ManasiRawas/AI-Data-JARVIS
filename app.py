@@ -356,7 +356,8 @@ def briefing():
         event = ui.core(status, speech, size=410 if source == OWN else 480, key=f"core:{key}")
     with c2:
         bold = lambda t: re.sub(r"(?<![\w.])(\d[\d,.]*\d%?|\d%?)(?![\w])", r"<b>\1</b>", t)  # noqa: E731
-        st.markdown(f'<p class="say">{bold(ui.pretty(head))}</p><p class="say">{bold(state)}</p><p class="say">{bold(ui.pretty(about))}</p>', unsafe_allow_html=True)
+        with st.container(key="term"):
+            st.markdown(f'<p class="say">{bold(ui.pretty(head))}</p><p class="say">{bold(state)}</p><p class="say">{bold(ui.pretty(about))}</p>', unsafe_allow_html=True)
         if options:
             st.selectbox("What do you want to understand?", options, index=options.index(focus.column), key=f"focus:{key}",
                          format_func=lambda c: ui.pretty(f"{c}: {info['phrase'].removeprefix('are ').removeprefix('have ')}" if c == info.get("focus") and info["phrase"].split()[-1] != c else c),
@@ -485,7 +486,7 @@ def explore_view():
         tb = [str(v) for v in (b2.cat.categories if hasattr(b2, "cat") else g["b"].value_counts().index)][:12]
         n = g.pivot_table(index="a", columns="b", values="y", aggfunc="size").reindex(index=ta, columns=tb)
         v = (g.pivot_table(index="a", columns="b", values="y", aggfunc="mean").reindex(index=ta, columns=tb) if mf else n).where(n >= (15 if mf else 1))
-        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#04142e"], [1, ui.BAR]], xgap=2, ygap=2, showscale=False,
+        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#02204a"], [1, ui.BAR]], xgap=2, ygap=2, showscale=False,
                                     text=[["" if pd.isna(x) else fmt(x) for x in r] for r in v.to_numpy(dtype=float)], texttemplate="%{text}",
                                     customdata=n.fillna(0).to_numpy(), hovertemplate="%{y}, %{x}<br>%{text}, %{customdata:,.0f} rows<extra></extra>"))
         heat = ui.style(heat, 120 + 38 * len(ta), ui.pretty(f"{by} and {then} together"))

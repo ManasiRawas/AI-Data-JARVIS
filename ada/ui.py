@@ -9,27 +9,34 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
-INK, PANEL, LINE, TEXT, MUTED = "#010308", "#050f22", "#0f3a78", "#f2f8ff", "#a9c4e8"
-ACCENT, GOOD, WORSE, QUIET, BAR = "#45b4ff", "#45b4ff", "#ff7a66", "#0d3f86", "#0a84ff"
+INK, PANEL, LINE, TEXT, MUTED = "#000308", "#000d20", "#0d58c3", "#effcff", "#a5d4f5"
+ACCENT, GOOD, WORSE, QUIET, BAR = "#59dfff", "#59dfff", "#ff7a66", "#0b4a9e", "#14a0ff"
 
 CSS = f"""
 <style>
-.block-container{{padding-top:2.6rem;max-width:1400px}}.stApp{{background:radial-gradient(900px 620px at 22% 26%,#032a66 0%,#01081a 48%,{INK} 78%)}}
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+.block-container{{padding-top:2.6rem;max-width:1400px}}.stApp{{background:{INK}}}
 .st-key-sky{{position:fixed!important;inset:0;z-index:0;pointer-events:none;width:100vw!important;height:100vh!important}}.st-key-sky *{{height:100%!important;width:100%!important;pointer-events:none}}
 [data-testid=stMainBlockContainer]>[data-testid=stVerticalBlock]>*:not(.st-key-sky):not(:has(.st-key-sky)){{position:relative;z-index:1}}
 [data-testid=stBottom]{{background:transparent!important;z-index:5}}[data-testid=stBottom]>div,[data-testid=stBottomBlockContainer]{{background:transparent!important}}[data-testid=stBottomBlockContainer]{{padding-bottom:1.3rem;max-width:900px;margin:auto}}
 [data-testid=stMainBlockContainer]>[data-testid=stVerticalBlock]>*:has(>.st-key-bar),[data-testid=stMainBlockContainer]>[data-testid=stVerticalBlock]>.st-key-bar{{position:fixed!important;bottom:1.3rem;left:50%;transform:translateX(-50%);width:min(740px,92vw)!important;z-index:6!important}}[data-testid=stMainBlockContainer]{{padding-bottom:8rem}}
-[data-testid=stChatInput]>div{{background:#020a1a!important;border:1px solid {BAR}!important;border-radius:14px;box-shadow:0 0 26px #0a84ff66;transition:box-shadow .25s}}[data-testid=stChatInput]:focus-within>div{{box-shadow:0 0 44px #0a84ffb0}}
-[data-testid=stButtonGroup] button,.stButton button,.stDownloadButton button,[data-testid=stPopover] button{{background:#030d20cc!important;border:1px solid {LINE}!important;transition:box-shadow .2s,border-color .2s,transform .2s}}
-[data-testid=stButtonGroup] button:hover,.stButton button:hover,.stDownloadButton button:hover,[data-testid=stPopover] button:hover{{border-color:{BAR}!important;box-shadow:0 0 20px #0a84ff80;color:#fff!important}}.stButton button:active{{transform:scale(.97)}}
-[data-testid=stSelectbox] [role=group],[data-testid=stExpander] details,[data-testid=stVerticalBlockBorderWrapper],[data-testid=stChatMessage]{{background:#030d20b8!important}}[data-testid=stSelectbox] [role=group]:hover{{box-shadow:0 0 16px #0a84ff66}}
-[data-testid=stMetric]{{background:#030d20b8;border:1px solid {LINE};border-radius:10px;padding:14px 18px}}[data-testid=stMetricValue]{{font-family:'Chakra Petch',sans-serif;text-shadow:0 0 22px #0a84ff}}
-h2,h3{{text-shadow:0 0 26px #0a84ffb0}}
-[class*=st-key-find_]{{background:#020a1ab0;border:1px solid {LINE};border-radius:12px;padding:4px 22px 16px;transition:box-shadow .25s,border-color .25s}}[class*=st-key-find_]:hover{{border-color:{BAR};box-shadow:0 0 34px #0a84ff55}}[class*=st-key-find_] .find{{border-top:0}}
-.ring{{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;background:conic-gradient({BAR} calc(var(--p)*1%),#07204a 0);box-shadow:0 0 40px #0a84ff70}}.ring b{{width:134px;height:134px;border-radius:50%;background:{INK};display:grid;place-items:center;font:600 2.4rem 'Chakra Petch',sans-serif;color:#fff}}
+[data-testid=stChatInput]>div{{background:#020a1a!important;border:1px solid {BAR}!important;border-radius:14px;box-shadow:0 0 26px #14a0ff66;transition:box-shadow .25s}}[data-testid=stChatInput]:focus-within>div{{box-shadow:0 0 44px #14a0ffb0}}
+[data-testid=stButtonGroup] button,.stButton button,.stDownloadButton button,[data-testid=stPopover] button{{background:#000d22e6!important;border:1px solid {LINE}!important;transition:box-shadow .2s,border-color .2s,transform .2s}}
+[data-testid=stButtonGroup] button:hover,.stButton button:hover,.stDownloadButton button:hover,[data-testid=stPopover] button:hover{{border-color:{BAR}!important;box-shadow:0 0 20px #14a0ff80;color:#fff!important}}.stButton button:active{{transform:scale(.97)}}
+[data-testid=stSelectbox] [role=group],[data-testid=stExpander] details,[data-testid=stVerticalBlockBorderWrapper],[data-testid=stChatMessage]{{background:#000b1ce0!important}}[data-testid=stSelectbox] [role=group]:hover{{box-shadow:0 0 16px #14a0ff66}}
+[data-testid=stMetric]{{background:#000b1ce0;border:1px solid {LINE};border-radius:10px;padding:14px 18px}}[data-testid=stMetricValue]{{font-family:'Chakra Petch',sans-serif;text-shadow:0 0 22px #14a0ff}}
+[class*=st-key-find_]{{background:#000814d9;border:1px solid {LINE};border-radius:6px;padding:34px 22px 16px;position:relative;transition:box-shadow .25s,border-color .25s}}[class*=st-key-find_]:hover{{border-color:{BAR};box-shadow:0 0 34px #14a0ff55}}[class*=st-key-find_] .find{{border-top:0}}
+[class*=st-key-find_]::before,.st-key-term::before{{content:"> finding";position:absolute;top:0;left:0;right:0;height:27px;padding:0 12px;border-bottom:1px solid {LINE};background:linear-gradient(90deg,#04306e,#000d20 70%);font:500 .8rem/26px 'IBM Plex Mono',monospace;color:{ACCENT};border-radius:5px 5px 0 0}}
+[class*=st-key-find_]::after,.st-key-term::after{{content:"0101";position:absolute;top:0;right:12px;font:500 .8rem/26px 'IBM Plex Mono',monospace;color:{ACCENT}}}.st-key-find_inside::before{{content:"> rows behind the bar"}}.st-key-term::before{{content:"> ada: briefing"}}
+.st-key-term{{position:relative;background:#000814d9;border:1px solid {BAR};border-radius:6px;padding:44px 24px 22px;box-shadow:0 0 40px #14a0ff55}}
+.st-key-term .say{{font-family:'IBM Plex Mono',monospace;font-size:1.06rem;padding-left:1.5em;text-indent:-1.5em;margin:0 0 .7rem}}.st-key-term .say::before{{content:"> ";color:{BAR}}}.st-key-term .say b{{text-shadow:0 0 14px {BAR}}}.st-key-term .say:last-child::after{{content:"_";color:{ACCENT};animation:blink 1s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}
+[data-testid=stPlotlyChart]{{background:#000814d9;border:1px solid {LINE};border-radius:6px;padding:10px}}[data-testid=stButtonGroup] button,.stButton button,.stDownloadButton button{{font-family:'IBM Plex Mono',monospace}}
+.note,.say,[data-testid=stCaptionContainer],label,h1,h2,h3{{text-shadow:0 0 6px #000308,0 0 12px #000308,0 1px 3px #000308}}
+.note{{background:#000814d0;border-radius:4px;padding:6px 10px;width:fit-content}}[data-testid=stExpander] .note,.st-key-term .note{{background:none;padding:0}}[data-testid=stColumn] .say:not(.st-key-term *){{background:#000814d0;border-radius:4px;padding:8px 12px;width:fit-content}}[data-testid=stCaptionContainer]{{background:#000814b8;border-radius:4px;padding:2px 8px;width:fit-content}}
+.ring{{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;background:conic-gradient({BAR} calc(var(--p)*1%),#04264f 0);box-shadow:0 0 40px #14a0ff70}}.ring b{{width:134px;height:134px;border-radius:50%;background:{INK};display:grid;place-items:center;font:600 2.4rem 'Chakra Petch',sans-serif;color:#fff}}
 @keyframes grow{{from{{width:0}}}}@media(prefers-reduced-motion:no-preference){{.bars i{{animation:grow .7s cubic-bezier(.2,.8,.2,1)}}}}
 [data-testid=stHeader]{{background:transparent}}
-.mark{{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:2.3rem;letter-spacing:.14em;color:{TEXT};line-height:1.1;text-shadow:0 0 24px {BAR}}}
+.mark{{font-family:'Silkscreen','Chakra Petch',monospace;font-weight:700;font-size:3rem;letter-spacing:.04em;color:{ACCENT};line-height:1.1;text-shadow:0 0 10px {BAR},0 0 34px {BAR}}}
 .mark{{padding-bottom:6px}}[data-testid=stButtonGroup] button{{padding:.5rem 1.15rem;font-size:1rem}}
 .mark small{{display:block;font:400 .86rem 'IBM Plex Sans',sans-serif;letter-spacing:0;color:{MUTED};margin-top:2px}}
 .say{{font-size:1.24rem;line-height:1.6;max-width:62ch}} .say b{{color:{ACCENT};font-weight:600}}
@@ -44,7 +51,7 @@ h2,h3{{text-shadow:0 0 26px #0a84ffb0}}
 .src{{border-left:2px solid {ACCENT};padding:4px 12px;margin:8px 0;font-size:.9rem;color:{MUTED}}} .src b{{color:{TEXT}}}
 .big{{font-family:'Chakra Petch',sans-serif;font-size:3rem;line-height:1;color:{ACCENT}}}
 @media(max-width:720px){{.find{{grid-template-columns:1.6rem minmax(0,1fr)}}.find .viz{{grid-column:1/-1}}.say{{font-size:1.05rem}}}}
-[data-testid=stButtonGroup] button[aria-checked=true] *{{color:#fff!important}}[data-testid=stButtonGroup] button[aria-checked=true]{{background:#0062d6!important;border-color:{ACCENT}!important;box-shadow:0 0 24px #0a84ffa0}}
+[data-testid=stButtonGroup] button[aria-checked=true] *{{color:#fff!important}}[data-testid=stButtonGroup] button[aria-checked=true]{{background:linear-gradient(#0b81fc,#0757c4)!important;border-color:{ACCENT}!important;box-shadow:0 0 24px #14a0ffa0}}
 </style>"""
 
 
@@ -116,8 +123,8 @@ def style(fig: go.Figure, height: int = 340, title: str | None = None) -> go.Fig
     fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=height, margin=dict(l=8, r=16, t=46 if title else 12, b=8),
                       font=dict(family="IBM Plex Sans, sans-serif", color=MUTED, size=13), title=dict(text=title, font=dict(size=16, color=TEXT)) if title else None,
                       hoverlabel=dict(bgcolor=PANEL, bordercolor=LINE, font=dict(color=TEXT)), colorway=[BAR, "#a6dcff", "#3f6fa8"], bargap=0.28)
-    fig.update_xaxes(gridcolor="#0a2349", zeroline=False, linecolor=LINE)
-    fig.update_yaxes(gridcolor="#0a2349", zeroline=False, linecolor=LINE)
+    fig.update_xaxes(gridcolor="#06305e", zeroline=False, linecolor=LINE)
+    fig.update_yaxes(gridcolor="#06305e", zeroline=False, linecolor=LINE)
     return fig
 
 
