@@ -2,7 +2,7 @@
 Governed metrics: one definition per business metric, stored in YAML and reviewed like code.
 
 They do two jobs. When a question mentions a metric, its official definition goes into the SQL prompt, so the model
-does not make up its own version of "churn rate". And they let JARVIS compute a metric directly, with no model at all.
+does not make up its own version of "churn rate". And they let ADA compute a metric directly, with no model at all.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# JARVIS, the data analyst's assistant
+# ADA, the Analyst's Data Assistant
 
 **Give it a table. It checks the data, fixes it with your approval, tells you what matters, answers questions, tests whether the outcome can be predicted, and hands over the work as a report, a workbook and a notebook that reruns.**
 
@@ -6,7 +6,9 @@
 
 ![Briefing](docs/screenshots/briefing.png)
 
-The ring is the dataset: one arc per column, as long as the column is filled in, coloured by whether it can be used. Press the button and JARVIS reads the briefing aloud.
+The ring is the dataset: one arc per column, as long as the column is filled in, shaded by whether it can be used. Click an arc to study that column. Press **Talk to ADA**, ask a question out loud, and she answers aloud with the chart.
+
+ADA is named after Ada Lovelace. This project was called JARVIS until December 2026.
 
 ## Why I built it
 
@@ -19,6 +21,7 @@ Most of an analyst's day goes on the same steps: open a file, find out what is w
 | **Briefing** | The condition of the data and the findings that matter most for one column you choose | Chi-squared or Kruskal-Wallis test per column, corrected for multiple testing, ranked by **effect size**. The strongest combined group is found on half the rows and measured on the other half. Also says what is safe to ignore. |
 | **Clean** | Proposed fixes with the reason, the code and before/after values. You switch off what you disagree with | Eleven checks: names, stray spaces, placeholders, duplicate spellings, broken ranges, numbers and dates stored as text, duplicates, constant columns, slipped decimals, blanks, extremes. Blanks are labelled, never guessed. |
 | **Explore** | Any measure split by any column or two, with filters, trend and spread | Plotly |
+| **Compare** | What differs between two groups, two months, or this file and last month's | One effect size per column, so numbers and categories rank together; differences that could be chance are set aside |
 | **Ask** | Plain-English questions with the SQL and the reading shown | A reader matches your words to columns and values and writes SQL, **no AI needed**. Harder questions go to Gemini, whose SQL must pass a guard. |
 | **Predict** | Whether the outcome can be predicted, from what, and a case to try | Gradient boosting scored on unseen rows, permutation importance, leak warning, personal characteristics off by default |
 | **Hand over** | HTML report, Excel workbook, Jupyter notebook, cleaning script, clean CSV | The exported code is the code the app ran. A test executes the notebook and checks that it gives the same model score. |
@@ -31,6 +34,8 @@ Most of an analyst's day goes on the same steps: open a file, find out what is w
 |---|---|
 | ![Orders](docs/screenshots/orders.png) | ![Ask](docs/screenshots/ask.png) |
 
+![Compare](docs/screenshots/compare.png)
+
 ## What it finds in the example data
 
 **Data scientists changing jobs** ([Kaggle, CC0](https://www.kaggle.com/arashnic/hr-analytics-job-change-of-data-scientists), 19,158 people, 25% looking to change):
@@ -39,13 +44,13 @@ Most of an analyst's day goes on the same steps: open a file, find out what is w
 - Training hours make no meaningful difference.
 - The model ranks people correctly 80% of the time (AUC 0.80). Its top 30% holds 69% of those looking.
 
-**Online orders** (invented, 6,048 rows, with export problems and three patterns planted on purpose): JARVIS finds the jump in returns in the last month, late deliveries and Footwear. The tests check this.
+**Online orders** (invented, 6,048 rows, with export problems and three patterns planted on purpose): ADA finds the jump in returns in the last month, late deliveries and Footwear. The tests check this.
 
 **Nimbus** (invented company, 3 tables and 6 PDFs): questions that need several tables or the documents, plus **root cause** on governed metrics.
 
 ## Design decisions
 
-- **It works without AI.** Cleaning, findings, most questions, prediction and exports are ordinary code. When Gemini is busy or missing, JARVIS says so and still answers what it can.
+- **It works without AI.** Cleaning, findings, most questions, prediction and exports are ordinary code. When Gemini is busy or missing, ADA says so and still answers what it can.
 - **It shows its reading.** Every answer says how the question was understood and which words were not used.
 - **One source of truth for cleaning.** A fix is a line of pandas. The app runs that line and exports the same line.
 - **Rejecting a fix has consequences.** Later checks look at the table your choices produce, so the proposals stay consistent.
@@ -61,9 +66,13 @@ flowchart LR
   A & D & P --> H[Report, Excel, notebook]
 ```
 
+## Big files
+
+Uploads can be up to 800 MB. Files over 25 MB are streamed from disk by DuckDB: the whole file is counted, and the screens work on a random 300,000 rows. A 795 MB CSV with 10.2 million rows was ready in under 20 seconds on two processor cores, with a peak of 2.1 GB of memory. Averages and shares hold for the whole file; the app shows the factor for counts and totals.
+
 ## The AI part, measured
 
-On the Nimbus questions with known answers (`gemini-3.5-flash-lite`, 14 December 2026): text-to-SQL 93% (14 of 15), document answers, citations, refusals of unanswerable questions and routing 100%. That run came before the governed-metric changes of 23 December. Details in `jarvis/eval/results.json` and on the app's **Under the hood** page.
+On the Nimbus questions with known answers (`gemini-3.5-flash-lite`, 14 December 2026): text-to-SQL 93% (14 of 15), document answers, citations, refusals of unanswerable questions and routing 100%. That run came before the governed-metric changes of 23 December. Details in `ada/eval/results.json` and on the app's **Under the hood** page.
 
 Model-written SQL must be one read-only `SELECT` on known tables, with no file or system functions; DuckDB's external access is switched off as well. Document answers must cite a page or they are refused. Questions about a governed metric use its exact definition instead of model-written SQL.
 
@@ -78,20 +87,23 @@ Model-written SQL must be one read-only `SELECT` on known tables, with no file o
 ```bash
 pip install -r requirements-dev.txt
 streamlit run app.py            # set GEMINI_API_KEY for the AI part (optional)
-pytest -q                       # 84 tests, no key needed
-python -m jarvis.mcp_server     # the company tools inside Claude Desktop, Cursor and other MCP clients
+pytest -q                       # 86 tests, no key needed
+python -m ada.mcp_server        # the company tools inside Claude Desktop, Cursor and other MCP clients
 ```
 
 ```
 app.py                  the app
-jarvis/cleaning.py      problems, fixes, exported script
-jarvis/findings.py      tests, effect sizes, strongest group, trends
-jarvis/ask_local.py     plain English to SQL without AI
-jarvis/predict.py       model, importance, leak check
-jarvis/handover.py      report, workbook, notebook
-jarvis/ui.py            the ring and the visual style
-jarvis/{sql_agent,rag_agent,orchestrator,documents,llm}.py   the AI part
-jarvis/{metrics,drivers}.py   governed metrics and root cause
+ada/cleaning.py         problems, fixes, exported script
+ada/findings.py         tests, effect sizes, strongest group, trends
+ada/ask_local.py        plain English to SQL without AI
+ada/predict.py          model, importance, leak check
+ada/handover.py         report, workbook, notebook
+ada/compare.py          what differs between two sets of rows
+ada/bigfile.py          files too big for memory
+ada/core/               the talking ring (canvas, speech)
+ada/ui.py               the visual style
+ada/{sql_agent,rag_agent,orchestrator,documents,llm}.py   the AI part
+ada/{metrics,drivers}.py   governed metrics and root cause
 data/samples/           example tables and the script that builds the messy one
 tests/                  engine, app and exported-code tests
 ```

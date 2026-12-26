@@ -121,7 +121,7 @@ def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: 
     out = Answer(q, dec.route, dec.reason)
     if dec.route == "general":
         out.text = llm.text(
-            f"The user said: {q}\nYou are JARVIS, an AI data analyst. You can query the loaded tables with SQL and "
+            f"The user said: {q}\nYou are ADA, an AI data analyst. You can query the loaded tables with SQL and "
             f"answer from the loaded documents with citations. Tables loaded: {', '.join(store.tables) if has_data else 'none'}. "
             f"Documents loaded: {len(set(c.source for c in index.chunks)) if has_docs else 0}. Reply briefly and suggest 2 example questions.",
             "general")
@@ -140,7 +140,7 @@ def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: 
     else:
         data_part = out.sql.answer if out.sql.ok else f"(data query failed: {out.sql.error})"
         if out.drivers:
-            data_part = ("(JARVIS computed this from the tables, figures are exact. It is NOT in the documents: introduce these figures "
+            data_part = ("(ADA computed this from the tables, figures are exact. It is NOT in the documents: introduce these figures "
                          f"with \"the data shows\" and never put a [S#] citation on them)\n{out.drivers.full_facts()}")
         doc_part = "\n".join(f"[{sid}] {c.cite}: {c.text}" for sid, c, _ in out.rag.sources)
         syn = llm.json(
@@ -148,7 +148,7 @@ def _answer(q: str, store: Optional[DataStore], index: Optional[DocIndex], llm: 
             "Write one answer that uses the data findings for the numbers and the documents for context and reasons. "
             "Say clearly where the data confirms or contradicts the documents. Cite documents as [S#].",
             Synthesis, "synthesis",
-            "You are JARVIS, a senior analyst. Never invent numbers: use only the data findings and the sources.")
+            "You are ADA, a senior analyst. Never invent numbers: use only the data findings and the sources.")
         out.text = split_citations(syn.answer)
         # the sources panel must list exactly what the final text cites
         valid = {sid for sid, _, _ in out.rag.sources}

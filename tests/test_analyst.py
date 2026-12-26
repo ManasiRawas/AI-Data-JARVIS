@@ -9,12 +9,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from jarvis.ask_local import read
-from jarvis.cleaning import column_status, review, run_code, script
-from jarvis.datastore import DataStore
-from jarvis.findings import analyse, breakdown, focus_for, guess_focus
-from jarvis.handover import notebook, report, workbook
-from jarvis.predict import train
+from ada.ask_local import read
+from ada.cleaning import column_status, review, run_code, script
+from ada.datastore import DataStore
+from ada.findings import analyse, breakdown, focus_for, guess_focus
+from ada.handover import notebook, report, workbook
+from ada.predict import train
 
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples"
 
@@ -158,3 +158,27 @@ def test_exported_code_reproduces_the_app(name, request, tmp_path):
     assert list(book) == ["Findings", "Clean data", "Cleaning log"] and len(book["Clean data"]) == len(df)
     page = report("<script>x</script>", *df.shape, (1, 2, 3), fixes, an, m.verdict).decode()
     assert "<script>" not in page and "What matters" in page
+
+
+def test_compare_ranks_real_differences_and_ignores_chance():
+    import numpy as np
+    from ada.compare import compare
+    r = np.random.default_rng(1)
+    a = pd.DataFrame({"spend": r.normal(100, 20, 800), "city": r.choice(["Pune", "Delhi"], 800), "noise": r.normal(0, 1, 800), "old": 1})
+    b = pd.DataFrame({"spend": r.normal(120, 20, 700), "city": r.choice(["Pune", "Delhi"], 700, p=[.8, .2]), "noise": r.normal(0, 1, 700), "new": 1})
+    c = compare(a, b)
+    assert [z.column for z in c.changes] == ["spend", "city"] and "noise" in c.same
+    assert c.only_a == ["old"] and c.only_b == ["new"]
+
+
+def test_big_files_are_counted_in_full_and_sampled(tmp_path):
+    import io
+    from ada import bigfile
+    n = 60_000
+    raw = pd.DataFrame({"id": range(n), "city": ["Pune", "Delhi", "Goa"] * (n // 3), "spend": 5.5}).to_csv(index=False).encode()
+    old, bigfile.BIG = bigfile.BIG, 1000
+    try:
+        got = bigfile.load(io.BytesIO(raw), "orders.csv", sample=5000)
+    finally:
+        bigfile.BIG = old
+    assert got.total == n and len(got.df) == 5000 and got.sampled and set(got.df["city"]) == {"Pune", "Delhi", "Goa"}

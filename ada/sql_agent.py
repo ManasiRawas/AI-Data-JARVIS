@@ -21,7 +21,7 @@ from .llm import BaseLLM
 
 MAX_FIXES = 2
 
-SYSTEM = """You are JARVIS, a careful senior data analyst. You write DuckDB SQL.
+SYSTEM = """You are ADA, a careful senior data analyst. You write DuckDB SQL.
 Rules:
 - Use only the tables and columns in the schema. Never invent columns.
 - One SELECT statement (CTEs allowed). Never modify data.

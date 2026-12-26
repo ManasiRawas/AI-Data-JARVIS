@@ -7,7 +7,7 @@ Docs  (docs/demo/*.pdf): metrics handbook, pricing & refund policy, Q3 2026 boar
 The board report's numbers are computed from the generated data, so questions that
 combine documents and data ("why did churn rise in Q3?") have consistent answers.
 
-    python -m jarvis.demo.build_demo
+    python -m ada.demo.build_demo
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 """
 Follow-up questions.
 
-"What about Europe?" means nothing on its own. Before routing, JARVIS rewrites a follow-up into a full question using
+"What about Europe?" means nothing on its own. Before routing, ADA rewrites a follow-up into a full question using
 the last few turns. Everything after that step works on a standalone question, so SQL, retrieval and caching need no changes.
 """
 from __future__ import annotations
@@ -47,6 +47,6 @@ def standalone(q: str, history: list[tuple[str, str]], llm: BaseLLM) -> str:
     """history: (question, answer) pairs, oldest first. Costs a model call only when the question looks like a follow-up."""
     if not history or not is_follow_up(q):
         return q
-    talk = "\n".join(f"User: {a}\nJARVIS: {b[:300]}" for a, b in history[-TURNS:])
+    talk = "\n".join(f"User: {a}\nADA: {b[:300]}" for a, b in history[-TURNS:])
     new = llm.json(f"CONVERSATION\n{talk}\n\nFOLLOW-UP\n{q}", Standalone, "rewrite", SYSTEM).question.strip()
     return new if 0 < len(new) <= 400 else q

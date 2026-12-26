@@ -4,14 +4,14 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from jarvis.datastore import DataStore, UnsafeSQL, guard_sql
-from jarvis.documents import Chunk, DocIndex, chunk_pages, tokenize
-from jarvis.eval.run import load_demo, results_match
-from jarvis.llm import FakeLLM
-from jarvis.orchestrator import answer, heuristic_route
-from jarvis.rag_agent import ask_docs
-from jarvis.report import chart_for
-from jarvis.sql_agent import ChartSpec, ask_data
+from ada.datastore import DataStore, UnsafeSQL, guard_sql
+from ada.documents import Chunk, DocIndex, chunk_pages, tokenize
+from ada.eval.run import load_demo, results_match
+from ada.llm import FakeLLM
+from ada.orchestrator import answer, heuristic_route
+from ada.rag_agent import ask_docs
+from ada.report import chart_for
+from ada.sql_agent import ChartSpec, ask_data
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -172,7 +172,7 @@ def test_sources_panel_follows_synthesis_citations(demo):
 
 # ---------- rate-limit handling ----------
 def test_gemini_waits_and_retries_on_429(monkeypatch):
-    import jarvis.llm as L
+    import ada.llm as L
 
     class Err(Exception):
         code = 429

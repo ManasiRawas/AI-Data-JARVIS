@@ -1,11 +1,11 @@
 [theme]
 base = "dark"
-primaryColor = "#ffb454"
-backgroundColor = "#06191f"
-secondaryBackgroundColor = "#0b242c"
-textColor = "#e6f0ee"
-linkColor = "#ffb454"
-borderColor = "#1b4550"
+primaryColor = "#3a6cff"
+backgroundColor = "#04060c"
+secondaryBackgroundColor = "#0a1226"
+textColor = "#eaf0ff"
+linkColor = "#7ea2ff"
+borderColor = "#1c2c58"
 baseRadius = "4px"
 font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
 headingFont = "'Chakra Petch':https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap, sans-serif"
@@ -16,3 +16,6 @@ gatherUsageStats = false
 
 [runner]
 magicEnabled = false
+
+[server]
+maxUploadSize = 800

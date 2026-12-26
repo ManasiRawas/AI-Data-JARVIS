@@ -1,10 +1,10 @@
 """
 Evaluation harness.
 
-    python -m jarvis.eval.run --offline     # retrieval metrics only (no API key needed)
-    python -m jarvis.eval.run               # full: + SQL accuracy, answer quality, refusals, routing (needs GEMINI_API_KEY)
+    python -m ada.eval.run --offline     # retrieval metrics only (no API key needed)
+    python -m ada.eval.run               # full: + SQL accuracy, answer quality, refusals, routing (needs GEMINI_API_KEY)
 
-Writes jarvis/eval/results.json, which the app's Quality page displays. The GitHub
+Writes ada/eval/results.json, which the app's Quality page displays. The GitHub
 Action `eval.yml` runs the full evaluation on demand and commits the results.
 """
 from __future__ import annotations

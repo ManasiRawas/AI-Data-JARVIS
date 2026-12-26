@@ -5,13 +5,13 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from jarvis.datastore import DataStore
-from jarvis.drivers import decompose, explain, from_question
-from jarvis.eval.run import ROOT, load_demo
-from jarvis.llm import FakeLLM
-from jarvis.memory import is_follow_up, standalone
-from jarvis.metrics import MetricStore, find_periods, month, quarter
-from jarvis.orchestrator import answer
+from ada.datastore import DataStore
+from ada.drivers import decompose, explain, from_question
+from ada.eval.run import ROOT, load_demo
+from ada.llm import FakeLLM
+from ada.memory import is_follow_up, standalone
+from ada.metrics import MetricStore, find_periods, month, quarter
+from ada.orchestrator import answer
 
 
 @pytest.fixture(scope="module")
@@ -132,7 +132,7 @@ def test_mcp_tools_over_the_real_protocol():
     pytest.importorskip("mcp")
     from mcp import Client
 
-    from jarvis.mcp_server import server
+    from ada.mcp_server import server
 
     async def go():
         async with Client(server) as c:

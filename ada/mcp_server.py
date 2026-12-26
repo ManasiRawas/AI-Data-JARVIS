@@ -1,10 +1,10 @@
 """
-JARVIS as an MCP server, so Claude Desktop, Cursor or any other MCP client can use its tools.
+ADA as an MCP server, so Claude Desktop, Cursor or any other MCP client can use its tools.
 
-    python -m jarvis.mcp_server            # stdio
+    python -m ada.mcp_server            # stdio
 
 The client brings its own model, so no API key is needed here. Every tool is read-only, and SQL goes through the same
-guard as in the app. JARVIS_DATA and JARVIS_DOCS can point to your own folders.
+guard as in the app. ADA_DATA and ADA_DOCS can point to your own folders.
 """
 from __future__ import annotations
 
@@ -19,11 +19,11 @@ from .drivers import explain
 from .metrics import MetricStore, find_periods
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path(os.getenv("JARVIS_DATA", ROOT / "data" / "demo"))
-DOCS = Path(os.getenv("JARVIS_DOCS", ROOT / "docs" / "demo"))
+DATA = Path(os.getenv("ADA_DATA", ROOT / "data" / "demo"))
+DOCS = Path(os.getenv("ADA_DOCS", ROOT / "docs" / "demo"))
 MAX_ROWS = 100
 
-server = MCPServer("jarvis", instructions="Query business tables with SQL, search company documents and explain changes in governed metrics. "
+server = MCPServer("ada", instructions="Query business tables with SQL, search company documents and explain changes in governed metrics. "
                    "Call list_tables before writing SQL. Prefer governed metrics over your own definitions.")
 _cache: dict = {}
 

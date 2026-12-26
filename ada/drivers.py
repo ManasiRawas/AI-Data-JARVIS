@@ -8,7 +8,7 @@ Plain arithmetic, no model involved, so the figures always add up to the real ch
                  mix effect  = (share now - share before) x (average segment rate - average overall rate)
                  The two effects over all segments add up exactly to the change in the ratio.
 
-It answers "where did the change happen". Why it happened still needs context, which JARVIS takes from the documents.
+It answers "where did the change happen". Why it happened still needs context, which ADA takes from the documents.
 """
 from __future__ import annotations
 

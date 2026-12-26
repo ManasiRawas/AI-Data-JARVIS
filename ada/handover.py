@@ -17,7 +17,7 @@ def notebook(filename: str, fixes: list[Fix], an: Analysis | None, features: lis
     cells = []
     md = lambda t: cells.append({"cell_type": "markdown", "metadata": {}, "source": t})  # noqa: E731
     code = lambda t: cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": t})  # noqa: E731
-    md(f"# Analysis of {filename}\nExported from JARVIS on {date.today():%d %b %Y}. Put `{filename}` in the same folder and run every cell.")
+    md(f"# Analysis of {filename}\nExported from ADA on {date.today():%d %b %Y}. Put `{filename}` in the same folder and run every cell.")
     code(f"import numpy as np\nimport pandas as pd\n\n{loader(filename, sniff)}\n{prep}\nprint(df.shape)\ndf.head()")
     on = [f for f in fixes if f.enabled]
     md(f"## Clean\n{len(on)} fixes accepted.")
@@ -92,7 +92,7 @@ def _bars(an: Analysis, f) -> str:
 def report(name: str, rows: int, cols: int, ready: tuple[int, int, int], fixes: list[Fix], an: Analysis | None, verdict: str = "", summary: str = "", source: str = "") -> bytes:
     """A self-contained HTML page that prints cleanly."""
     e = lambda t: html.escape(str(t).replace("_", " "))  # noqa: E731
-    out = [f"<h1>{e(name)}</h1><p class=meta>{rows:,} rows, {cols} columns. Prepared with JARVIS, {date.today():%d %B %Y}.{' ' + e(source) if source else ''}</p>"]
+    out = [f"<h1>{e(name)}</h1><p class=meta>{rows:,} rows, {cols} columns. Prepared with ADA, {date.today():%d %B %Y}.{' ' + e(source) if source else ''}</p>"]
     if summary:
         out.append("<h2>Summary</h2>" + "".join(f"<p>{e(x.strip().lstrip('-* ').replace('**', ''))}</p>" for x in summary.split("\n") if x.strip()))
     if an and an.focus:

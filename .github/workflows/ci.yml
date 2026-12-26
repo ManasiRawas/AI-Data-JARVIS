@@ -11,4 +11,4 @@ jobs:
       - name: Unit + UI tests (scripted LLM, no API key needed)
         run: pytest -q
       - name: Offline retrieval evaluation
-        run: python -m jarvis.eval.run --offline
+        run: python -m ada.eval.run --offline

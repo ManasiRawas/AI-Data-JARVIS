@@ -1,5 +1,5 @@
 """
-JARVIS: a data analyst's assistant.
+ADA, the Analyst's Data Assistant: a data analyst's assistant.
 
 Load a table and it checks it, cleans it, finds what matters, answers questions,
 tests whether an outcome can be predicted and hands over the work as files.
@@ -20,23 +20,24 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from jarvis import handover, ui
-from jarvis.ask_local import read
-from jarvis.cleaning import column_status, is_id, is_number, review, script
-from jarvis.datastore import DataStore, clean_name, read_table
-from jarvis.documents import DocIndex
-from jarvis.drivers import explain, from_question
-from jarvis.findings import analyse, breakdown, date_columns, focus_for, focus_options, groups, guess_focus, month_series, num
-from jarvis.llm import GeminiLLM, LLMUnavailable
-from jarvis.memory import is_follow_up, points_back
-from jarvis.metrics import MetricStore, month, quarter
-from jarvis.orchestrator import answer
-from jarvis.predict import train
-from jarvis.report import chart_for
+from ada import handover, ui
+from ada.bigfile import load
+from ada.ask_local import read
+from ada.cleaning import column_status, is_id, is_number, review, script
+from ada.compare import compare
+from ada.datastore import DataStore, clean_name
+from ada.documents import DocIndex
+from ada.drivers import explain, from_question
+from ada.findings import analyse, breakdown, date_columns, focus_for, focus_options, groups, guess_focus, month_series, num
+from ada.llm import GeminiLLM, LLMUnavailable
+from ada.memory import is_follow_up, points_back
+from ada.metrics import MetricStore, month, quarter
+from ada.orchestrator import answer
+from ada.predict import train
+from ada.report import chart_for
 
 ROOT = Path(__file__).parent
 MAX_QUESTIONS = 30
-MAX_UPLOAD_ROWS = 300_000
 GH = "https://github.com/ManasiRawas/AI-Data-JARVIS"
 
 SAMPLES = {
@@ -54,7 +55,7 @@ SAMPLES = {
 COMPANY = "Nimbus, a software company (3 tables and 6 PDFs)"
 OWN = "My own file"
 
-st.set_page_config(page_title="JARVIS, the data analyst's assistant", page_icon="◎", layout="wide")
+st.set_page_config(page_title="ADA, the Analyst's Data Assistant", page_icon="◎", layout="wide")
 try:  # Streamlit Cloud secrets -> environment
     for k in ("GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_FALLBACK_MODELS", "GEMINI_EMBED_MODEL"):
         if k in st.secrets and not os.getenv(k):
@@ -130,6 +131,23 @@ def page_in_page(page: str, height: int):
         st.components.v1.html(page, height=height, scrolling=True)
 
 
+def heard(event):
+    """Act once on something the person did with ADA's core: clicked a column, or asked out loud."""
+    if not event or event.get("id") == ss.get("core_event"):
+        return
+    ss.core_event = event["id"]
+    if event["do"] == "ask" and event.get("text"):
+        ss.pending, ss.go, ss.aloud = event["text"], "Ask", True
+        st.rerun()
+    if event["do"] == "column":
+        c = event["column"]
+        if c in options:
+            ss[f"set_focus:{key}"] = c
+        else:
+            ss.go, ss[f"set_by:{key}"] = "Explore", c
+        st.rerun()
+
+
 def go_to(view: str, question: str | None = None):
     ss.view = view
     if question:
@@ -143,7 +161,7 @@ ss.setdefault("chats", {})
 
 # ---------------- header: what are we looking at ----------------
 h1, h2 = st.columns([1, 1.25], vertical_alignment="bottom")
-h1.markdown('<div class="mark">JARVIS<small>The data analyst\'s assistant</small></div>', unsafe_allow_html=True)
+h1.markdown('<div class="mark">ADA<small>The Analyst\'s Data Assistant</small></div>', unsafe_allow_html=True)
 source = h2.selectbox("Data", [*SAMPLES, COMPANY, OWN], key="source")
 info: dict = SAMPLES.get(source, {})
 index, metrics, docs_sig = DocIndex([]), MetricStore(), ""
@@ -155,27 +173,29 @@ if source == COMPANY:
         "Which region had the highest churn in Q3 2026?", "Why did churn rise in Q3 2026, and does the data back up the board report?",
         "What is the refund policy?", "Is APAC support meeting the resolution targets in the handbook?"]}
 elif source == OWN:
-    up = st.file_uploader("Drop in CSV, Excel or Parquet tables. You can add PDF, Word or text documents too.",
+    up = st.file_uploader("Drop in CSV, Excel or Parquet tables, up to 800 MB each. You can add PDF, Word or text documents too.",
                           type=["csv", "xlsx", "xls", "parquet", "pdf", "docx", "txt", "md"], accept_multiple_files=True)
-    st.caption("Files stay in this session's memory and are not saved. Questions answered by AI send column names, sample values and results to Google Gemini.")
+    st.caption("Files stay in this session and are not kept. Questions answered by AI send column names, sample values and results to Google Gemini.")
     tables, docs = {}, []
     for f in up or []:
         if f.name.lower().endswith((".csv", ".xlsx", ".xls", ".parquet")):
-            sig = f"up:{f.name}:{hashlib.md5(f.getvalue()).hexdigest()}"  # noqa: S324 - a cache key, not security
+            sig = f"up:{f.file_id}"
             if sig not in ss:
                 try:
-                    ss[sig] = read_table(f, f.name)
+                    with st.spinner(f"Reading {f.name} ({f.size / 1e6:,.0f} MB)" if f.size > 5e6 else "Reading"):
+                        ss[sig] = load(f, f.name)
                 except Exception as e:  # noqa: BLE001
                     st.error(f"I could not read {f.name}: {e}")
                     continue
-            d = ss[sig]
+            d = ss[sig].df
             if d.empty or not d.shape[1]:
                 st.error(f"{f.name} has no rows.")
                 continue
-            if len(d) > MAX_UPLOAD_ROWS:
-                st.warning(f"{f.name} has {len(d):,} rows. I'm working on a random {MAX_UPLOAD_ROWS:,} of them.")
-                d = d.sample(MAX_UPLOAD_ROWS, random_state=7)
+            if ss[sig].sampled:
+                st.info(f"{f.name} has {ss[sig].total:,} rows. I'm working on {len(d):,} of them, picked at random. Averages and shares hold for the whole file; "
+                        f"multiply counts and totals by {ss[sig].total / len(d):,.1f}.")
             tables[Path(f.name).stem] = d
+            ss[f"whole:{Path(f.name).stem}"] = ss[sig].total
             ss[f"name:{Path(f.name).stem}"] = f.name
         else:
             docs.append((f.name, f.getvalue()))
@@ -210,6 +230,8 @@ fixes, df = cached_review(key, choices, raw)
 status = column_status(raw, fixes)
 options = focus_options(df)
 default_focus = info.get("focus") if info.get("focus") in options else guess_focus(df)
+if ss.get(f"set_focus:{key}") in options:
+    ss[f"focus:{key}"] = ss.pop(f"set_focus:{key}")
 if ss.get(f"focus:{key}") not in options:
     ss.pop(f"focus:{key}", None)
 focus_col = ss.get(f"focus:{key}", default_focus)
@@ -219,7 +241,9 @@ if focus is None and options:
 an = cached_analysis(key, choices, focus.column if focus else None, df, focus)
 show = focus.show if focus else (lambda v: f"{v:,.0f}")
 
-VIEWS = ["Briefing", "Clean", "Explore", "Ask", "Predict", *(["Root cause"] if metrics else []), "Hand over", "Under the hood"]
+VIEWS = ["Briefing", "Clean", "Explore", "Compare", "Ask", "Predict", *(["Root cause"] if metrics else []), "Hand over", "Under the hood"]
+if ss.get("go") in VIEWS:  # asked for by ADA's core
+    ss.view = ss.pop("go")
 if ss.get("view") not in VIEWS:  # first visit, or the view does not exist for this data
     ss.view = ss.get("last_view") if ss.get("last_view") in VIEWS else "Briefing"
 view = st.segmented_control("View", VIEWS, key="view", label_visibility="collapsed") or ss.get("last_view", "Briefing")
@@ -243,10 +267,11 @@ def lit_group(f) -> str | None:
 def briefing():
     n_ready, n_before = sum(s["ready"] for s in status), sum(s["ready_before"] for s in status)
     unit = "rows" if noun == "rows" else noun
-    head = f"I have read {info.get('call', ui.pretty(active))}: {len(raw):,} rows and {raw.shape[1]} columns."
+    whole = ss.get(f"whole:{active}", 0) if source == OWN else 0
+    head = f"I have read {info.get('call', ui.pretty(active))}: {max(whole, len(raw)):,} rows and {raw.shape[1]} columns." + (f" I am working on a random {len(raw):,} of them." if whole > len(raw) else "")
     state = (f"{n_before} of the {len(status)} columns were ready to use." if n_before < len(status) else "Every column was ready to use.")
     if fixed:
-        state += f" I made {len(fixed)} fixes, and you can undo any of them."
+        state += f" I made {len(fixed)} fix{'es' * (len(fixed) > 1)}, and you can undo {'any of them' if len(fixed) > 1 else 'it'}."
     if n_ready < len(status):
         state += f" {len(status) - n_ready} still need{'s' if len(status) - n_ready == 1 else ''} your decision."
     top = [f for f in an.findings if f.kind != "pair"][:3]
@@ -257,19 +282,20 @@ def briefing():
         about = "I found no yes/no or number column to study, so this briefing covers the condition of the data."
     speech = ui.pretty(" ".join([head, state, about, *[f"{w}. {f.title}." for w, f in zip(("First", "Second", "Third"), top)]]))
 
-    c1, c2 = st.columns([1, 1.45], gap="large", vertical_alignment="center")
+    c1, c2 = st.columns([1.12, 1.2], gap="large", vertical_alignment="center")
     with c1:
-        page_in_page(ui.core(status, speech, active), 440)
+        event = ui.core(status, speech, size=470, key=f"core:{key}")
     with c2:
         bold = lambda t: re.sub(r"(?<![\w.])(\d[\d,.]*\d%?|\d%?)(?![\w])", r"<b>\1</b>", t)  # noqa: E731
         st.markdown(f'<p class="say">{bold(ui.pretty(head))}</p><p class="say">{bold(state)}</p><p class="say">{bold(ui.pretty(about))}</p>', unsafe_allow_html=True)
         if options:
             st.selectbox("What do you want to understand?", options, index=options.index(focus.column), key=f"focus:{key}",
                          format_func=lambda c: ui.pretty(f"{c}: {info['phrase'].removeprefix('are ').removeprefix('have ')}" if c == info.get("focus") and info["phrase"].split()[-1] != c else c),
-                         help="Everything JARVIS finds, charts and predicts is about this column.")
+                         help="Everything ADA finds, charts and predicts is about this column.")
         b1, b2 = st.columns(2)
-        b1.button(f"Review the {len(fixed)} fixes" if fixed else "Check the data", on_click=go_to, args=("Clean",), width="stretch")
+        b1.button(f"Review the {len(fixed)} fix{'es' * (len(fixed) > 1)}" if fixed else "Check the data", on_click=go_to, args=("Clean",), width="stretch")
         b2.button("Ask a question", on_click=go_to, args=("Ask",), width="stretch")
+    heard(event)
     if top:
         st.markdown("".join(ui.finding(i, f, show if f.kind != "trend" or "Number of rows" not in f.title else (lambda v: f"{v:,.0f}"), lit_group(f)) for i, f in enumerate(top, 1)), unsafe_allow_html=True)
     rest = [f for f in an.findings if f not in top]
@@ -334,7 +360,8 @@ def explore_view():
     c = st.columns(3)
     measures = [*([focus.column] if focus else []), *[o for o in options if not focus or o != focus.column], COUNT]
     m = c[0].selectbox("Measure", measures, format_func=lambda v: v if v == COUNT else ui.pretty(focus.title if focus and v == focus.column else ("Average " if focus_for(df, v).kind == "average" else "Share with ") + v))
-    by = c[1].selectbox("Split by", [o for o in order if o != m], format_func=ui.pretty)
+    splits, want = [o for o in order if o != m], ss.pop(f"set_by:{key}", None)
+    by = c[1].selectbox("Split by", splits, index=splits.index(want) if want in splits else 0, format_func=ui.pretty)
     then = c[2].selectbox("Then by", ["Nothing", *[o for o in order if o not in (m, by)]], format_func=ui.pretty)
     slicers = [x for x in cats if not is_number(df[x]) and df[x].nunique() <= 60][:6]
     d = df
@@ -375,7 +402,7 @@ def explore_view():
         tb = [str(v) for v in (b2.cat.categories if hasattr(b2, "cat") else g["b"].value_counts().index)][:12]
         n = g.pivot_table(index="a", columns="b", values="y", aggfunc="size").reindex(index=ta, columns=tb)
         v = (g.pivot_table(index="a", columns="b", values="y", aggfunc="mean").reindex(index=ta, columns=tb) if mf else n).where(n >= (15 if mf else 1))
-        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#0f2f38"], [1, ui.AMBER]], xgap=2, ygap=2, showscale=False,
+        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#0b1738"], [1, ui.BAR]], xgap=2, ygap=2, showscale=False,
                                     text=[["" if pd.isna(x) else fmt(x) for x in r] for r in v.to_numpy(dtype=float)], texttemplate="%{text}",
                                     customdata=n.fillna(0).to_numpy(), hovertemplate="%{y}, %{x}<br>%{text}, %{customdata:,.0f} rows<extra></extra>"))
         heat = ui.style(heat, 120 + 38 * len(ta), ui.pretty(f"{by} and {then} together"))
@@ -401,6 +428,74 @@ def explore_view():
         spot.plotly_chart(hist, width="stretch", key="ex_hist")
         q = d[x].quantile([.05, .5, .95])
         spot.caption(f"Half the rows are at or under {num(q[.5])}. The middle 90% run from {num(q[.05])} to {num(q[.95])}.")
+
+
+# ---------------- compare ----------------
+def compare_view():
+    st.header("Compare")
+    st.markdown('<p class="note">Pick two sets of rows. ADA checks every column and ranks what is different between them.</p>', unsafe_allow_html=True)
+    FILE = "Another file"
+    cats = [c for c in df.columns if not is_number(df[c]) and not pd.api.types.is_datetime64_any_dtype(df[c]) and 2 <= df[c].nunique() <= 60]
+    pairs = [c for c in df.columns if is_number(df[c]) and set(df[c].dropna().unique()) == {0, 1}]
+    dates = date_columns(df)
+    ways = [*(["Two groups"] if cats or pairs else []), *(["Two periods"] if dates else []), FILE]
+    way = st.segmented_control("Compare", ways, default=ways[0], key=f"cmp:{key}", label_visibility="collapsed") or ways[0]
+    if way == "Two groups":
+        c = st.columns(3)
+        found = [f.column for f in an.findings if f.kind == "driver"]
+        first = [z for z in [*([focus.column] if focus else []), *found] if z in cats or z in pairs]
+        by = c[0].selectbox("Column", list(dict.fromkeys([*first, *cats, *pairs])), format_func=ui.pretty)
+        g = df[by].map({0: "No", 1: "Yes"}).astype("string") if by in pairs else df[by].astype("string")
+        vals = g.value_counts().index.tolist()
+        x = c[1].selectbox("First group", vals, index=0)
+        y = c[2].selectbox("Second group", [v for v in vals if v != x] + ["Everyone else"])
+        a, b, na, nb, skip = df[g == x], df[g != x] if y == "Everyone else" else df[g == y], x, y, (by,)
+    elif way == "Two periods":
+        c = st.columns(3)
+        by = c[0].selectbox("Date", dates, format_func=ui.pretty)
+        when = pd.to_datetime(df[by], errors="coerce").dt.to_period("M")
+        months = [str(v) for v in sorted(when.dropna().unique())]
+        if len(months) < 2:
+            st.info("This date covers only one month.")
+            return
+        x = c[1].selectbox("First month", months, index=max(0, len(months) - 2))
+        y = c[2].selectbox("Second month", months, index=len(months) - 1)
+        a, b, na, nb, skip = df[when.astype(str) == x], df[when.astype(str) == y], x, y, (by,)
+    else:
+        up = st.file_uploader("The other version of this table, such as last month's export", type=["csv", "xlsx", "xls", "parquet"], key=f"cmpfile:{key}")
+        if not up:
+            return
+        try:
+            a = review(load(up, up.name).df, {})[1]
+        except Exception as e:  # noqa: BLE001
+            st.error(f"I could not read {up.name}: {e}")
+            return
+        b, na, nb, skip = df, up.name, "this table", ()
+    if min(len(a), len(b)) < 10:
+        st.warning("One side has fewer than 10 rows, so a comparison would be mostly chance.")
+        return
+    r = compare(a, b, skip)
+    k = st.columns(3)
+    k[0].metric(f"Rows, {na}", f"{r.rows_a:,}")
+    k[1].metric(f"Rows, {nb}", f"{r.rows_b:,}", f"{r.rows_b / r.rows_a - 1:+.0%}" if way != "Two groups" else None, delta_color="off")
+    k[2].metric("Columns that differ", f"{len(r.changes)} of {len(r.changes) + len(r.same)}")
+    if r.only_a or r.only_b:
+        st.warning(" ".join([f"Only in {na}: {ui.pretty(', '.join(r.only_a))}." if r.only_a else "", f"Only in {nb}: {ui.pretty(', '.join(r.only_b))}." if r.only_b else ""]))
+    if not r.changes:
+        st.success("No column differs by more than chance would explain.")
+        return
+    out = []
+    for i, z in enumerate(r.changes[:10], 1):
+        fmt = (lambda v: f"{v:.0%}") if z.kind == "share" else (lambda v: f"{v:,.0f}" if abs(v) >= 100 else f"{v:,.2f}")
+        gap = f"{fmt(z.a)} in {na}, {fmt(z.b)} in {nb}"
+        head = f"{z.column} is {z.value}: {gap}" if z.kind == "share" else f"Average {z.column}: {gap}"
+        t = pd.DataFrame({"group": [str(na), str(nb)], "value": [z.a, z.b], "rows": [r.rows_a, r.rows_b]})
+        out.append(f'<div class="find"><div class="no">{i}</div><div><h4>{ui.html.escape(ui.pretty(head))}</h4><p><span class="tag">{z.level} difference</span></p></div><div class="viz">{ui.bars(t, fmt, str(nb))}</div></div>')
+    st.markdown("".join(out), unsafe_allow_html=True)
+    if r.same:
+        st.markdown(f'<p class="note"><b>No real difference:</b> {ui.html.escape(ui.pretty(", ".join(r.same)))}.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="note">This shows what differs, not why.</p>', unsafe_allow_html=True)
+    st.download_button("Download the comparison", pd.DataFrame([{"column": z.column, "measure": z.kind, "category": z.value, str(na): z.a, str(nb): z.b, "effect": round(z.size, 3)} for z in r.changes]).to_csv(index=False).encode(), "comparison.csv", "text/csv")
 
 
 # ---------------- ask ----------------
@@ -429,7 +524,7 @@ def render_local(r, i):
 def driver_chart(d, height: int = 320):
     t = d.table.head(8).iloc[::-1]
     good = (t.contribution > 0) == (d.metric.better == "up")
-    fig = go.Figure(go.Bar(x=t.contribution, y=t.segment, orientation="h", width=0.6, marker_color=[ui.TEAL if g else ui.CORAL for g in good],
+    fig = go.Figure(go.Bar(x=t.contribution, y=t.segment, orientation="h", width=0.6, marker_color=[ui.GOOD if g else ui.WORSE for g in good],
                            text=[d.metric.show(v, True) for v in t.contribution], textposition="outside", cliponaxis=False, customdata=[[d.metric.show(a), d.metric.show(b)] for a, b in zip(t.before, t.after)],
                            hovertemplate="%{y}: %{customdata[0]} to %{customdata[1]}<extra></extra>"))
     fig = ui.style(fig, height, f"What moved {d.metric.label.lower()}, by {d.split_by}")
@@ -514,6 +609,9 @@ def ask_view():
     own = active_store(key, choices, df)
     store = company_store() if source == COMPANY else own  # company questions may need every table
     msgs = ss.chats.setdefault(key, [])
+    last = msgs[-1] if msgs and msgs[-1]["role"] == "assistant" else None
+    said = ui.pretty(re.sub(r"[*_`#\[\]]", "", last.get("said") or "I could not work that one out from this table.")) if last else "Ask out loud, or type below. I will answer both ways."
+    heard(ui.core(status, side=True, say=said[:420], say_id=f"{key}:{len(msgs)}" if last and ss.pop("aloud", False) else "", size=190, key=f"core_ask:{key}"))
     st.markdown('<p class="note">Ask in plain English. Counts, averages, shares, rankings, filters and trends are worked out from the table without AI. Harder questions, and anything about documents, go to AI.</p>', unsafe_allow_html=True)
     if not msgs:
         cols = st.columns(2)
@@ -649,7 +747,7 @@ def predict_view():
 # ---------------- root cause (needs governed metrics) ----------------
 def root_view():
     st.header("Root cause")
-    st.markdown('<p class="note">Pick a metric and two periods. JARVIS tries every split of the data and shows the one that isolates the change best. It is arithmetic, so the parts add up to the real change.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="note">Pick a metric and two periods. ADA tries every split of the data and shows the one that isolates the change best. It is arithmetic, so the parts add up to the real change.</p>', unsafe_allow_html=True)
     periods = [quarter(y, k) for y in (2025, 2026) for k in (1, 2, 3, 4) if (y, k) < (2026, 4)] + [month(2026, k) for k in range(1, 12)]
     c1, c2, c3 = st.columns(3)
     name = c1.selectbox("Metric", list(metrics.metrics), format_func=lambda k: metrics.metrics[k].label)
@@ -695,7 +793,7 @@ def handover_view():
                            model.verdict if model else "", ss.get(sk, ""), info.get("source", ""))
     stem = clean_name(active)
     files = [("Report", "One page for the people who asked. Opens in any browser and prints cleanly.", page, f"{stem}_report.html", "text/html"),
-             ("Excel workbook", "Findings, the cleaned table and a log of every fix.", workbook_bytes(key, choices, focus.column if focus else None, df, fixes, an), f"{stem}_jarvis.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+             ("Excel workbook", "Findings, the cleaned table and a log of every fix.", workbook_bytes(key, choices, focus.column if focus else None, df, fixes, an), f"{stem}_ada.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
              ("Jupyter notebook", "Loads the original file, repeats the cleaning, checks the findings and trains the model.", handover.notebook(file, fixes, an, model.features if model else None, source == OWN), f"{stem}.ipynb", "application/x-ipynb+json"),
              ("Cleaning script", "Run it on next month's file.", script(fixes, file, source == OWN).encode(), f"clean_{stem}.py", "text/x-python"),
              ("Cleaned CSV", f"{len(df):,} rows, {df.shape[1]} columns.", df.to_csv(index=False).encode(), f"{stem}_clean.csv", "text/csv")]
@@ -729,7 +827,7 @@ def hood_view():
 [Code on GitHub]({GH}) · Built by [Manasi Rawas](https://linkedin.com/in/manasi-rawas-analytics)
 """)
     st.caption(f"AI model: {llm.name}. {ss.asked} of {MAX_QUESTIONS} AI questions used this session." if llm else "The AI is not connected. Everything except harder questions, document answers and the written summary works without it.")
-    path = ROOT / "jarvis" / "eval" / "results.json"
+    path = ROOT / "ada" / "eval" / "results.json"
     if path.exists():
         res = json.loads(path.read_text())
         if "sql" in res:
@@ -750,4 +848,4 @@ def hood_view():
                 st.markdown(f'<div class="src"><b>{c.source}, page {c.page}</b><br>{ui.html.escape(c.text)}</div>', unsafe_allow_html=True)
 
 
-{"Briefing": briefing, "Clean": clean_view, "Explore": explore_view, "Ask": ask_view, "Predict": predict_view, "Root cause": root_view, "Hand over": handover_view, "Under the hood": hood_view}[view]()
+{"Briefing": briefing, "Clean": clean_view, "Explore": explore_view, "Compare": compare_view, "Ask": ask_view, "Predict": predict_view, "Root cause": root_view, "Hand over": handover_view, "Under the hood": hood_view}[view]()

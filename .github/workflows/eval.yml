@@ -21,11 +21,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MAX_RPM: "12"          # stay inside the free-tier per-minute limits
           GEMINI_EMBED_MAX_RPM: "80"
-        run: python -m jarvis.eval.run
+        run: python -m ada.eval.run
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add jarvis/eval/results.json
+          git add ada/eval/results.json
           git diff --cached --quiet || git commit -m "Update evaluation results [skip ci]"
           git push

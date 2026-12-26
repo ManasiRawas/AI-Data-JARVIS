@@ -1,6 +1,6 @@
 """
 Build online_orders_messy.csv: an invented order export with the problems real exports
-have, plus three patterns hidden in it for JARVIS to find:
+have, plus three patterns hidden in it for ADA to find:
   1. late deliveries get returned far more often,
   2. Footwear is returned more than anything else,
   3. returns jump in the last month.

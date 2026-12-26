@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from jarvis.llm import FakeLLM, LLMUnavailable
+from ada.llm import FakeLLM, LLMUnavailable
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 HR, ORDERS, COMPANY = "Data scientists changing jobs (HR)", "Online orders, straight from a messy export", "Nimbus, a software company (3 tables and 6 PDFs)"
