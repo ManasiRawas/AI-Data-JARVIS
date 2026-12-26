@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>*{box-sizing:border-box}html,body{margin:0;background:transparent;overflow:hidden}body{font-family:'IBM Plex Sans',system-ui,sans-serif;color:#eef6ff}
+#z{position:relative;display:grid;align-content:center;justify-items:center;gap:8px;height:230px;margin:6px;border:1.5px dashed #1f8fff;border-radius:14px;cursor:pointer;text-align:center;overflow:hidden;background:#020a18b0;transition:box-shadow .25s,background .25s}#z:hover,#z.on{box-shadow:0 0 0 1px #1f8fff,0 0 34px #1f8fff70 inset;background:#04142ecc}#z:focus-within{outline:2px solid #fff;outline-offset:2px}
+canvas{position:absolute;inset:0;pointer-events:none}b{position:relative;font:600 26px 'Chakra Petch',sans-serif;text-shadow:0 0 18px #1f8fff}p{position:relative;margin:0;color:#b4cdef;font-size:15px;max-width:60ch;padding:0 16px}input{position:absolute;opacity:0;width:1px;height:1px}.bad{color:#ffb4a6}
+</style>
+<label id="z"><canvas id="c"></canvas><b id="t">Drop your file here</b><p id="s" aria-live="polite">or click to choose it</p><input id="f" type="file" multiple></label>
+<script>
+const post=(type,x)=>parent.postMessage({isStreamlitMessage:true,type,...x},'*'),$=i=>document.getElementById(i),z=$('z'),c=$('c'),g=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+let w=null,p=0,busy=false,P=[],pull=0,A={};for(let i=0;i<150;i++)P.push([Math.random(),Math.random(),Math.random()])
+function go(files){if(busy||!files.length)return;if(A.one)files=files.slice(0,1);busy=true;p=0;$('s').className='';$('t').textContent='Reading';w=new Worker('./worker.js');w.onerror=()=>fail('This browser could not read the file. Try Chrome, Edge, Firefox or Safari, up to date.')
+ w.onmessage=e=>{const m=e.data;if(m.error)return fail(m.error);if(m.all){$('t').textContent='Handing it to ADA';$('s').textContent=`${(m.all.length/1e6).toFixed(1)} MB to send`;p=1;post('streamlit:setComponentValue',{dataType:'bytes',value:m.all});w.terminate();return}p=m.p;$('t').textContent=m.rows.toLocaleString('en-US')+' rows';$('s').textContent=m.packing?'Packing a random sample':`Reading ${m.name}, ${Math.round(p*100)}%`};w.postMessage(files)}
+function fail(t){busy=false;w&&w.terminate();$('t').textContent='That did not work';$('s').textContent=t;$('s').className='bad';p=0;$('f').value=''}
+$('f').onchange=e=>go([...e.target.files]);z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');z.ondrop=e=>{e.preventDefault();z.classList.remove('on');go([...e.dataTransfer.files])};addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault())
+function draw(t){const W=z.clientWidth,H=z.clientHeight,d=Math.min(2,devicePixelRatio||1);if(c.width!==W*d||c.height!==H*d){c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px'}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);pull+=((busy||z.classList.contains('on')?1:0)-pull)*.05;const T=t/1000
+ for(const q of P){const u=(q[2]+T*(.03+.35*pull)*(0.4+q[1]))%1,a=q[0]*6.283+T*.1,R=(1-u*pull)*Math.max(W,H)*.6,x=W/2+Math.cos(a)*R*(pull>.02?1:1),y=H/2+Math.sin(a)*R*.55,X=q[0]*W*(1-pull)+x*pull,Y=((q[1]-T*.01*(1+q[2]))%1+1)%1*H*(1-pull)+y*pull;g.globalAlpha=.25+.6*q[2];g.fillStyle=q[2]>.6?'#fff':'#3b9dff';g.beginPath();g.arc(X,Y,.6+1.3*q[2],0,7);g.fill()}
+ g.globalAlpha=1;if(busy){g.fillStyle='#0d2c55';g.fillRect(0,H-6,W,6);g.fillStyle='#1f8fff';g.shadowColor='#1f8fff';g.shadowBlur=14;g.fillRect(0,H-6,W*p,6);g.shadowBlur=0}if(!document.hidden)calm?setTimeout(()=>requestAnimationFrame(draw),300):requestAnimationFrame(draw)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(draw)})
+addEventListener('message',e=>{if(e.data.type!=='streamlit:render')return;A=e.data.args;$('f').multiple=!A.one;$('f').accept=A.accept;post('streamlit:setFrameHeight',{height:244})})
+post('streamlit:componentReady',{apiVersion:1});requestAnimationFrame(draw)
+</script></html>

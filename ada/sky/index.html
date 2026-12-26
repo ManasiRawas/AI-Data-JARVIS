@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style><canvas id="c" aria-hidden="true"></canvas>
+<script>
+// White sparkles behind the whole page. They drift, twinkle, lean away from the pointer and scatter on a click.
+const post=(type,x)=>parent.postMessage({isStreamlitMessage:true,type,...x},'*'),c=document.getElementById('c'),g=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+let W=0,H=0,d=1,P=[],mx=-1e4,my=-1e4,px=0,py=0,old=0,B=[],star
+function fit(){d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';const n=Math.min(260,Math.round(W*H/6200));while(P.length<n)P.push({x:Math.random(),y:Math.random(),z:Math.random()**1.7,p:Math.random()*7,s:.4+Math.random()*1.6,ox:0,oy:0,vx:0,vy:0,big:Math.random()<.13});P.length=n
+ star=document.createElement('canvas');star.width=star.height=64;const s=star.getContext('2d'),r=s.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.12,'rgba(235,245,255,.75)');r.addColorStop(.35,'rgba(60,150,255,.22)');r.addColorStop(1,'rgba(20,110,255,0)');s.fillStyle=r;s.fillRect(0,0,64,64)}
+function draw(t){const dt=Math.min(.05,(t-old)/1000);old=t;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';const T=t/1000,cx=mx<-9e3?0:mx/W-.5,cy=mx<-9e3?0:my/H-.5;px+=(cx-px)*.04;py+=(cy-py)*.04;const near=[]
+ for(const q of P){q.y-=dt*(.003+.012*q.z);if(q.y<-.05){q.y=1.05;q.x=Math.random()}const X=q.x*W-px*70*q.z+Math.sin(T*.25+q.p)*10*q.z,Y=q.y*H-py*50*q.z,dx=X+q.ox-mx,dy=Y+q.oy-my,D=Math.hypot(dx,dy)||1;if(D<130){const f=(1-D/130)*260*dt;q.vx+=dx/D*f;q.vy+=dy/D*f}q.vx=(q.vx-q.ox*1.6*dt)*.96;q.vy=(q.vy-q.oy*1.6*dt)*.96;q.ox+=q.vx*60*dt;q.oy+=q.vy*60*dt
+  const x=X+q.ox,y=Y+q.oy,tw=.5+.5*Math.sin(T*q.s*1.5+q.p),a=(.22+.78*q.z)*(.3+.7*tw),r=(3+9*q.z)*(q.big?1.7:1);g.globalAlpha=a;g.drawImage(star,x-r,y-r,r*2,r*2)
+  if(q.big&&tw>.72){const l=(5+15*q.z)*(tw-.72)/.28;g.globalAlpha=a*.9;g.strokeStyle='#fff';g.lineWidth=.9;g.beginPath();g.moveTo(x-l,y);g.lineTo(x+l,y);g.moveTo(x,y-l);g.lineTo(x,y+l);g.stroke()}
+  if(Math.hypot(x-mx,y-my)<210)near.push([x,y])}
+ g.lineWidth=.8;for(let i=0;i<near.length;i++){const [x,y]=near[i],D=Math.hypot(x-mx,y-my);g.globalAlpha=.42*(1-D/210);g.strokeStyle='#2e9bff';g.beginPath();g.moveTo(mx,my);g.lineTo(x,y);g.stroke()}
+ B=B.filter(b=>(b.l-=dt)>0);for(const b of B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.97;b.vy=b.vy*.97+30*dt;const r=5*b.l+2;g.globalAlpha=Math.min(1,b.l*1.6);g.drawImage(star,b.x-r,b.y-r,r*2,r*2)}
+ g.globalAlpha=1;if(!document.hidden)calm?setTimeout(()=>requestAnimationFrame(draw),1200):requestAnimationFrame(draw)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(draw)})
+// The page is on the same address, so the sky can follow its pointer without covering anything.
+try{const D=parent.document,off=new AbortController(),o={signal:off.signal,passive:true};D.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},o);D.addEventListener('pointerleave',()=>{mx=my=-1e4},o);D.addEventListener('pointerdown',e=>{if(calm)return;for(let i=0;i<22;i++){const a=Math.random()*7,v=60+Math.random()*230;B.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.4+Math.random()*.7})}},o);addEventListener('pagehide',()=>off.abort())}catch{}
+addEventListener('resize',fit);fit();post('streamlit:componentReady',{apiVersion:1});post('streamlit:setFrameHeight',{height:1});requestAnimationFrame(draw)
+</script></html>

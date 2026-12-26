@@ -68,7 +68,7 @@ flowchart LR
 
 ## Big files
 
-Uploads can be up to 800 MB. Files over 25 MB are streamed from disk by DuckDB: the whole file is counted, and the screens work on a random 300,000 rows. A 795 MB CSV with 10.2 million rows was ready in under 20 seconds on two processor cores, with a peak of 2.1 GB of memory. Averages and shares hold for the whole file; the app shows the factor for counts and totals.
+CSV files can be any size. The browser reads the file itself: it counts every row, keeps an even random sample of up to 300,000 (reservoir sampling in a Web Worker) and sends only that, compressed. The server never sees the rest, so a big file cannot exhaust its memory. Measured with a 767 MB CSV of 15.6 million rows on two processor cores: ready in 14 seconds, server peak 540 MB to load it and 940 MB with every screen and the Excel workbook built; two such files at the same time peaked at 1.6 GB, on a free server with about 2.7 GB. Past 1.7 GB the app drops everything it can work out again. Averages and shares hold for the whole file; the app shows the factor for counts and totals.
 
 ## The AI part, measured
 
@@ -101,6 +101,9 @@ ada/handover.py         report, workbook, notebook
 ada/compare.py          what differs between two sets of rows
 ada/bigfile.py          files too big for memory
 ada/core/               the talking ring (canvas, speech)
+ada/sky/                the sparkles behind the page (canvas)
+ada/drop/               the drop zone and its worker, which samples big files in the browser
+ada/command.py          the bar at the bottom: commands open screens, everything else is a question
 ada/ui.py               the visual style
 ada/{sql_agent,rag_agent,orchestrator,documents,llm}.py   the AI part
 ada/{metrics,drivers}.py   governed metrics and root cause

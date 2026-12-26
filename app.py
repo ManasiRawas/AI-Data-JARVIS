@@ -8,6 +8,8 @@ tests whether an outcome can be predicted and hands over the work as files.
 """
 from __future__ import annotations
 
+import ctypes
+import gc
 import hashlib
 import json
 import os
@@ -21,12 +23,13 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from ada import handover, ui
-from ada.bigfile import load
 from ada.ask_local import read
 from ada.cleaning import column_status, is_id, is_number, review, script
+from ada.command import command
 from ada.compare import compare
 from ada.datastore import DataStore, clean_name
 from ada.documents import DocIndex
+from ada.dropzone import zone
 from ada.drivers import explain, from_question
 from ada.findings import analyse, breakdown, date_columns, focus_for, focus_options, groups, guess_focus, month_series, num
 from ada.llm import GeminiLLM, LLMUnavailable
@@ -63,6 +66,7 @@ try:  # Streamlit Cloud secrets -> environment
 except Exception:  # noqa: BLE001 - no secrets file locally
     pass
 st.markdown(ui.CSS, unsafe_allow_html=True)
+ui.sky()
 ss = st.session_state
 
 
@@ -100,17 +104,17 @@ def answer_cache() -> dict:
     return {}
 
 
-@st.cache_data(show_spinner="Checking every column", max_entries=30)
+@st.cache_data(show_spinner="Checking every column", max_entries=8)
 def cached_review(key: str, choices: tuple, _raw: pd.DataFrame):
     return review(_raw, dict(choices))
 
 
-@st.cache_data(show_spinner="Looking for what matters", max_entries=30)
+@st.cache_data(show_spinner="Looking for what matters", max_entries=16)
 def cached_analysis(key: str, choices: tuple, focus: str | None, _df: pd.DataFrame, _focus):
     return analyse(_df, _focus)
 
 
-@st.cache_resource(show_spinner="Training on three quarters of the rows, testing on the rest", max_entries=12)
+@st.cache_resource(show_spinner="Training on three quarters of the rows, testing on the rest", max_entries=6)
 def cached_model(key: str, choices: tuple, focus: str, sensitive: bool, leave_out: tuple, _df: pd.DataFrame, _focus):
     return train(_df, _focus, sensitive, leave_out)
 
@@ -131,13 +135,48 @@ def page_in_page(page: str, height: int):
         st.components.v1.html(page, height=height, scrolling=True)
 
 
+def ease_memory(limit_mb: int = 1700):
+    """The free server has about 2.7 GB for everyone. Long before that is full, let go of everything that can be worked out again."""
+    try:
+        used = int(re.search(r"VmRSS:\s+(\d+)", Path("/proc/self/status").read_text())[1]) / 1024
+    except (OSError, TypeError):
+        return
+    if used > limit_mb:
+        for f in (cached_review, cached_analysis, workbook_bytes, cached_model, active_store):
+            f.clear()
+        gc.collect()
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except (OSError, AttributeError):
+            pass
+
+
+def tell(text: str):
+    """Something typed in the bar or said out loud: a command opens the right screen, anything else is a question."""
+    c = command(text, VIEWS, df)
+    if not c:
+        ss.pending, ss.go = text, "Ask"
+        return
+    ss.go = c["view"]
+    if c.get("column"):
+        ss[f"set_by:{key}"] = c["column"]
+    if c.get("by"):
+        line_up(c["by"], c["a"], c["b"])
+
+
+def line_up(by: str, a: str, b: str):
+    """Set the Compare screen to these two groups."""
+    ss[f"cmp:{key}"], ss[f"cmp_by:{key}"], ss[f"cmp_a:{key}:{by}"], ss[f"cmp_b:{key}:{by}:{a}"] = "Two groups", by, a, b
+
+
 def heard(event):
     """Act once on something the person did with ADA's core: clicked a column, or asked out loud."""
-    if not event or event.get("id") == ss.get("core_event"):
+    if not event or event.get("id", 0) <= ss.get("core_event", 0):
         return
     ss.core_event = event["id"]
     if event["do"] == "ask" and event.get("text"):
-        ss.pending, ss.go, ss.aloud = event["text"], "Ask", True
+        tell(event["text"])
+        ss.aloud = True
         st.rerun()
     if event["do"] == "column":
         c = event["column"]
@@ -173,32 +212,52 @@ if source == COMPANY:
         "Which region had the highest churn in Q3 2026?", "Why did churn rise in Q3 2026, and does the data back up the board report?",
         "What is the refund policy?", "Is APAC support meeting the resolution targets in the handbook?"]}
 elif source == OWN:
-    up = st.file_uploader("Drop in CSV, Excel or Parquet tables, up to 800 MB each. You can add PDF, Word or text documents too.",
-                          type=["csv", "xlsx", "xls", "parquet", "pdf", "docx", "txt", "md"], accept_multiple_files=True)
-    st.caption("Files stay in this session and are not kept. Questions answered by AI send column names, sample values and results to Google Gemini.")
-    tables, docs = {}, []
-    for f in up or []:
-        if f.name.lower().endswith((".csv", ".xlsx", ".xls", ".parquet")):
-            sig = f"up:{f.file_id}"
-            if sig not in ss:
+    mine = ss.setdefault("mine", {})  # name -> {"loaded": Loaded, "doc": bytes}
+    if not mine or ss.get("adding"):
+        try:
+            got = zone(f"drop:{ss.setdefault('drops', 0)}")
+        except Exception as e:  # noqa: BLE001
+            got, ss.drop_errors = [], [f"I could not read that: {e}"]
+            ss.drops += 1
+        if got:
+            errors = []
+            for f in got:
                 try:
-                    with st.spinner(f"Reading {f.name} ({f.size / 1e6:,.0f} MB)" if f.size > 5e6 else "Reading"):
-                        ss[sig] = load(f, f.name)
+                    with st.spinner(f"Reading {f.name}"):
+                        t = f.table() if f.is_table else None
+                    if t is not None and (t.df.empty or not t.df.shape[1]):
+                        errors.append(f"{f.name} has no rows.")
+                        continue
+                    mine[f.name] = {"loaded": t, "doc": None if f.is_table else f.data}
                 except Exception as e:  # noqa: BLE001
-                    st.error(f"I could not read {f.name}: {e}")
-                    continue
-            d = ss[sig].df
-            if d.empty or not d.shape[1]:
-                st.error(f"{f.name} has no rows.")
-                continue
-            if ss[sig].sampled:
-                st.info(f"{f.name} has {ss[sig].total:,} rows. I'm working on {len(d):,} of them, picked at random. Averages and shares hold for the whole file; "
-                        f"multiply counts and totals by {ss[sig].total / len(d):,.1f}.")
-            tables[Path(f.name).stem] = d
-            ss[f"whole:{Path(f.name).stem}"] = ss[sig].total
-            ss[f"name:{Path(f.name).stem}"] = f.name
-        else:
-            docs.append((f.name, f.getvalue()))
+                    errors.append(f"I could not read {f.name}: {e}")
+            ss.drops += 1            # a fresh drop zone, so the browser and the server both let go of the file
+            ss.adding, ss.drop_errors = False, errors
+            st.rerun()
+        st.caption("CSV files can be any size. A big one is read inside your browser, which counts every row and sends ADA a random sample, so the page stays fast. "
+                   "Excel up to 15 MB, Parquet up to 100 MB, PDF, Word and text documents too. Files stay in this session and are not kept. "
+                   "Questions answered by AI send column names, sample values and results to Google Gemini.")
+    for e in ss.get("drop_errors", []):
+        st.error(e)
+    if mine:
+        with st.container(horizontal=True):
+            for n in list(mine):
+                if st.button(f"{n}  ✕", key=f"rm:{n}", help="Remove this file"):
+                    mine.pop(n)
+                    st.rerun()
+            if not ss.get("adding") and st.button("Add a file", icon=":material/add:"):
+                ss.adding, ss.drop_errors = True, []
+                st.rerun()
+    tables, docs = {}, []
+    for n, f in mine.items():
+        if f["loaded"] is None:
+            docs.append((n, f["doc"]))
+            continue
+        d, total, stem = f["loaded"].df, f["loaded"].total, Path(n).stem
+        if f["loaded"].sampled:
+            st.markdown(f'<p class="note" style="max-width:none;margin:0">{ui.html.escape(n)} has <b>{total:,}</b> rows. I\'m working on <b>{len(d):,}</b> of them, picked at random. Averages and shares hold for the whole file; '
+                        f'multiply counts and totals by {total / len(d):,.1f}.</p>', unsafe_allow_html=True)
+        tables[stem], ss[f"whole:{stem}"], ss[f"name:{stem}"] = d, total, n
     if docs:
         docs_sig = "docs:" + hashlib.md5(b"".join(b for _, b in docs)).hexdigest()  # noqa: S324
         if docs_sig not in ss:
@@ -246,6 +305,7 @@ if ss.get("go") in VIEWS:  # asked for by ADA's core
     ss.view = ss.pop("go")
 if ss.get("view") not in VIEWS:  # first visit, or the view does not exist for this data
     ss.view = ss.get("last_view") if ss.get("last_view") in VIEWS else "Briefing"
+ss.view = ss.view  # sent on every run, so the lit button always matches the screen
 view = st.segmented_control("View", VIEWS, key="view", label_visibility="collapsed") or ss.get("last_view", "Briefing")
 ss.last_view = view
 table_name = clean_name(active)
@@ -261,6 +321,15 @@ def lit_group(f) -> str | None:
     t = f.table[(f.table["rows"] >= max(30, 0.01 * len(df))) & (f.table["group"] != "all others")]
     t = t if len(t) >= 2 else f.table
     return str(t.loc[(t["value"] - an.overall).abs().idxmax(), "group"])
+
+
+def open_up(column: str):
+    ss.view, ss[f"set_by:{key}"] = "Explore", column
+
+
+def versus(column: str, group: str):
+    ss.view = "Compare"
+    line_up(column, group, "Everyone else")
 
 
 # ---------------- briefing ----------------
@@ -284,7 +353,7 @@ def briefing():
 
     c1, c2 = st.columns([1.12, 1.2], gap="large", vertical_alignment="center")
     with c1:
-        event = ui.core(status, speech, size=470, key=f"core:{key}")
+        event = ui.core(status, speech, size=410 if source == OWN else 480, key=f"core:{key}")
     with c2:
         bold = lambda t: re.sub(r"(?<![\w.])(\d[\d,.]*\d%?|\d%?)(?![\w])", r"<b>\1</b>", t)  # noqa: E731
         st.markdown(f'<p class="say">{bold(ui.pretty(head))}</p><p class="say">{bold(state)}</p><p class="say">{bold(ui.pretty(about))}</p>', unsafe_allow_html=True)
@@ -297,7 +366,15 @@ def briefing():
         b2.button("Ask a question", on_click=go_to, args=("Ask",), width="stretch")
     heard(event)
     if top:
-        st.markdown("".join(ui.finding(i, f, show if f.kind != "trend" or "Number of rows" not in f.title else (lambda v: f"{v:,.0f}"), lit_group(f)) for i, f in enumerate(top, 1)), unsafe_allow_html=True)
+        for i, f in enumerate(top, 1):
+            with st.container(key=f"find_{i}"):
+                st.markdown(ui.finding(i, f, show if f.kind != "trend" or "Number of rows" not in f.title else (lambda v: f"{v:,.0f}"), lit_group(f)), unsafe_allow_html=True)
+                if f.kind == "driver" and f.column in df.columns:
+                    with st.container(horizontal=True):
+                        st.button(f"Open up {ui.pretty(f.column)}", key=f"open_{i}", on_click=open_up, args=(f.column,), icon=":material/bar_chart:")
+                        g = lit_group(f)
+                        if g and not is_number(df[f.column]) and 2 <= df[f.column].nunique() <= 60 and g in set(df[f.column].dropna().astype(str)):
+                            st.button(f"{g} against everyone else", key=f"versus_{i}", on_click=versus, args=(f.column, g), icon=":material/compare_arrows:")
     rest = [f for f in an.findings if f not in top]
     if rest:
         with st.expander(f"{len(rest)} more finding{'s' * (len(rest) > 1)}"):
@@ -361,7 +438,9 @@ def explore_view():
     measures = [*([focus.column] if focus else []), *[o for o in options if not focus or o != focus.column], COUNT]
     m = c[0].selectbox("Measure", measures, format_func=lambda v: v if v == COUNT else ui.pretty(focus.title if focus and v == focus.column else ("Average " if focus_for(df, v).kind == "average" else "Share with ") + v))
     splits, want = [o for o in order if o != m], ss.pop(f"set_by:{key}", None)
-    by = c[1].selectbox("Split by", splits, index=splits.index(want) if want in splits else 0, format_func=ui.pretty)
+    if want in splits:
+        ss[f"by:{key}:{m}"] = want
+    by = c[1].selectbox("Split by", splits, format_func=ui.pretty, key=f"by:{key}:{m}")
     then = c[2].selectbox("Then by", ["Nothing", *[o for o in order if o not in (m, by)]], format_func=ui.pretty)
     slicers = [x for x in cats if not is_number(df[x]) and df[x].nunique() <= 60][:6]
     d = df
@@ -389,11 +468,15 @@ def explore_view():
     else:
         t = groups(d, by).astype(str).value_counts().rename_axis("group").reset_index(name="rows").assign(value=lambda z: z["rows"])
     t = t.head(26)
-    st.plotly_chart(ui.bar_chart(t["group"], t["value"], [fmt(v) for v in t["value"]], [f"{fmt(v)}, {r:,.0f} rows" for v, r in zip(t["value"], t["rows"])], None, 360,
-                                 ui.pretty(f"{mf.title if mf else COUNT} by {by}"), reference=now if mf else None), width="stretch", key="ex_bar")
+    picked = st.plotly_chart(ui.bar_chart(t["group"], t["value"], [fmt(v) for v in t["value"]], [f"{fmt(v)}, {r:,.0f} rows" for v, r in zip(t["value"], t["rows"])], None, 360,
+                                 ui.pretty(f"{mf.title if mf else COUNT} by {by}"), reference=now if mf else None), width="stretch", key=f"ex_bar:{m}:{by}", on_select="rerun", selection_mode="points")
+    st.caption("Click a bar to open up the rows behind it.")
     small = t[t["rows"] < 30]
     if len(small):
         st.caption(f"Read with care, fewer than 30 rows: {', '.join(small['group'].astype(str).head(8))}.")
+    points = picked.selection.points if picked else []
+    if points and points[0]["point_index"] < len(t):
+        inside(d, by, str(t["group"].iloc[points[0]["point_index"]]))
     if then != "Nothing":
         a, b2 = groups(d, by), groups(d, then)
         y = mf.values(d) if mf else pd.Series(1.0, index=d.index)
@@ -402,7 +485,7 @@ def explore_view():
         tb = [str(v) for v in (b2.cat.categories if hasattr(b2, "cat") else g["b"].value_counts().index)][:12]
         n = g.pivot_table(index="a", columns="b", values="y", aggfunc="size").reindex(index=ta, columns=tb)
         v = (g.pivot_table(index="a", columns="b", values="y", aggfunc="mean").reindex(index=ta, columns=tb) if mf else n).where(n >= (15 if mf else 1))
-        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#0b1738"], [1, ui.BAR]], xgap=2, ygap=2, showscale=False,
+        heat = go.Figure(go.Heatmap(z=v.to_numpy(dtype=float), x=tb, y=ta, colorscale=[[0, "#04142e"], [1, ui.BAR]], xgap=2, ygap=2, showscale=False,
                                     text=[["" if pd.isna(x) else fmt(x) for x in r] for r in v.to_numpy(dtype=float)], texttemplate="%{text}",
                                     customdata=n.fillna(0).to_numpy(), hovertemplate="%{y}, %{x}<br>%{text}, %{customdata:,.0f} rows<extra></extra>"))
         heat = ui.style(heat, 120 + 38 * len(ta), ui.pretty(f"{by} and {then} together"))
@@ -430,6 +513,23 @@ def explore_view():
         spot.caption(f"Half the rows are at or under {num(q[.5])}. The middle 90% run from {num(q[.05])} to {num(q[.95])}.")
 
 
+def inside(d: pd.DataFrame, by: str, group: str):
+    """What is behind one bar: its rows, and how they differ from all the others."""
+    mask = (groups(d, by).astype(str) == group).to_numpy()
+    a, b = d[mask], d[~mask]
+    with st.container(border=True, key="find_inside"):
+        st.subheader(ui.pretty(f"Inside {by}: {group}"))
+        if min(len(a), len(b)) >= 10:
+            r = compare(a, b, (by,))
+            lines = []
+            for z in r.changes[:4]:
+                fmt = (lambda v: f"{v:.0%}") if z.kind == "share" else (lambda v: f"{v:,.0f}" if abs(v) >= 100 else f"{v:,.2f}")
+                lines.append(f"- **{ui.pretty(z.column)}{f' is {z.value}' if z.kind == 'share' else ', on average'}:** {fmt(z.a)} here, {fmt(z.b)} in the rest")
+            st.markdown(ui.safe("\n".join(lines)) if lines else "These rows look like all the others in every column.")
+        st.dataframe(a.head(200), hide_index=True, width="stretch", height=240)
+        st.download_button(f"Download these {len(a):,} rows", a.head(300_000).to_csv(index=False).encode(), "rows.csv", "text/csv")
+
+
 # ---------------- compare ----------------
 def compare_view():
     st.header("Compare")
@@ -444,11 +544,11 @@ def compare_view():
         c = st.columns(3)
         found = [f.column for f in an.findings if f.kind == "driver"]
         first = [z for z in [*([focus.column] if focus else []), *found] if z in cats or z in pairs]
-        by = c[0].selectbox("Column", list(dict.fromkeys([*first, *cats, *pairs])), format_func=ui.pretty)
+        by = c[0].selectbox("Column", list(dict.fromkeys([*first, *cats, *pairs])), format_func=ui.pretty, key=f"cmp_by:{key}")
         g = df[by].map({0: "No", 1: "Yes"}).astype("string") if by in pairs else df[by].astype("string")
         vals = g.value_counts().index.tolist()
-        x = c[1].selectbox("First group", vals, index=0)
-        y = c[2].selectbox("Second group", [v for v in vals if v != x] + ["Everyone else"])
+        x = c[1].selectbox("First group", vals, key=f"cmp_a:{key}:{by}")
+        y = c[2].selectbox("Second group", [v for v in vals if v != x] + ["Everyone else"], key=f"cmp_b:{key}:{by}:{x}")
         a, b, na, nb, skip = df[g == x], df[g != x] if y == "Everyone else" else df[g == y], x, y, (by,)
     elif way == "Two periods":
         c = st.columns(3)
@@ -462,15 +562,24 @@ def compare_view():
         y = c[2].selectbox("Second month", months, index=len(months) - 1)
         a, b, na, nb, skip = df[when.astype(str) == x], df[when.astype(str) == y], x, y, (by,)
     else:
-        up = st.file_uploader("The other version of this table, such as last month's export", type=["csv", "xlsx", "xls", "parquet"], key=f"cmpfile:{key}")
-        if not up:
-            return
-        try:
-            a = review(load(up, up.name).df, {})[1]
-        except Exception as e:  # noqa: BLE001
-            st.error(f"I could not read {up.name}: {e}")
-            return
-        b, na, nb, skip = df, up.name, "this table", ()
+        other = ss.get(f"other:{key}")
+        if not other:
+            st.caption("Drop in the other version of this table, such as last month's export.")
+            if ss.get("other_error"):
+                st.error(ss.other_error)
+            try:
+                got = zone(f"other:{key}:{ss.setdefault('drops', 0)}", one=True)
+                if not got:
+                    return
+                ss[f"other:{key}"], ss.other_error = (got[0].name, review(got[0].table().df, {})[1]), ""
+            except Exception as e:  # noqa: BLE001
+                ss.other_error = f"I could not read that file: {e}"
+            ss.drops += 1
+            st.rerun()
+        if st.button("Use a different file"):
+            ss.pop(f"other:{key}")
+            st.rerun()
+        a, b, na, nb, skip = other[1], df, other[0], "this table", ()
     if min(len(a), len(b)) < 10:
         st.warning("One side has fewer than 10 rows, so a comparison would be mostly chance.")
         return
@@ -610,7 +719,7 @@ def ask_view():
     store = company_store() if source == COMPANY else own  # company questions may need every table
     msgs = ss.chats.setdefault(key, [])
     last = msgs[-1] if msgs and msgs[-1]["role"] == "assistant" else None
-    said = ui.pretty(re.sub(r"[*_`#\[\]]", "", last.get("said") or "I could not work that one out from this table.")) if last else "Ask out loud, or type below. I will answer both ways."
+    said = ui.pretty(re.sub(r"[*_`#\[\]]", "", last.get("said") or "I could not work that one out from this table.")) if last else "Ask out loud, or type in the bar below. I will answer both ways."
     heard(ui.core(status, side=True, say=said[:420], say_id=f"{key}:{len(msgs)}" if last and ss.pop("aloud", False) else "", size=190, key=f"core_ask:{key}"))
     st.markdown('<p class="note">Ask in plain English. Counts, averages, shares, rankings, filters and trends are worked out from the table without AI. Harder questions, and anything about documents, go to AI.</p>', unsafe_allow_html=True)
     if not msgs:
@@ -643,7 +752,7 @@ def ask_view():
             else:
                 st.markdown("I could not work that one out from this table. Try naming a column and what you want to know about it, for example "
                             f"*{ui.safe(suggestions()[0])}* The columns are {ui.pretty(', '.join(df.columns[:14]))}.")
-    q = st.chat_input(f"Ask about {ui.pretty(active)}") or ss.pop("pending", None)
+    q = ss.pop("pending", None)
     if q:
         msgs.append({"role": "user", "content": q})
         with st.spinner("Working it out"):
@@ -654,7 +763,7 @@ def ask_view():
         st.rerun()
 
 
-@st.cache_resource(show_spinner=False, max_entries=12)
+@st.cache_resource(show_spinner=False, max_entries=6)
 def active_store(key: str, choices: tuple, _df: pd.DataFrame) -> DataStore:
     s = DataStore()
     s.add(table_name, _df)
@@ -736,7 +845,9 @@ def predict_view():
     if share:
         ratio = guess / an.overall if an.overall else 1
         words = "about average" if 0.8 <= ratio <= 1.25 else f"{ratio:.1f} times the average" if ratio > 1 else "below average"
-        st.markdown(f'<p class="say">Estimated chance: <b>{guess:.0%}</b>, {words} ({focus.show(an.overall)} overall).</p>', unsafe_allow_html=True)
+        g1, g2 = st.columns([1, 4], vertical_alignment="center")
+        g1.markdown(f'<div class="ring" style="--p:{guess * 100:.0f}"><b>{guess:.0%}</b></div>', unsafe_allow_html=True)
+        g2.markdown(f'<p class="say">Estimated chance: <b>{guess:.0%}</b>, {words} ({focus.show(an.overall)} overall).</p>', unsafe_allow_html=True)
     else:
         st.markdown(f'<p class="say">Estimate: <b>{focus.show(guess)}</b>, against an average of {focus.show(an.overall)}.</p>', unsafe_allow_html=True)
     skip = "; ".join(f"{ui.pretty(k)} ({v})" for k, v in m.left_out.items())
@@ -806,7 +917,7 @@ def handover_view():
     page_in_page(body, 640)
 
 
-@st.cache_data(show_spinner="Building the workbook", max_entries=8)
+@st.cache_data(show_spinner="Building the workbook", max_entries=3)
 def workbook_bytes(key: str, choices: tuple, focus_col, _df, _fixes, _an) -> bytes:
     return handover.workbook(_df, _fixes, _an)
 
@@ -848,4 +959,19 @@ def hood_view():
                 st.markdown(f'<div class="src"><b>{c.source}, page {c.page}</b><br>{ui.html.escape(c.text)}</div>', unsafe_allow_html=True)
 
 
+SAYS = {"Clean": "Every fix is yours to keep or undo.", "Explore": "Click any bar and I will open up the rows behind it.", "Compare": "Pick two sides and I will tell you what is different.",
+        "Predict": "Move the sliders at the bottom and watch the estimate change.", "Root cause": "Pick a metric and two periods.", "Hand over": "Your work, ready to send.", "Under the hood": "This is how I work."}
+if view in SAYS:  # ADA comes along to every screen
+    heard(ui.core(status, side=True, say=SAYS[view], size=130, key=f"core_side:{key}"))
+TELL = 'Tell ADA what to do: ask a question, or try "predict", "clean" or "compare … and …"'
+if view == "Ask":        # pinned by Streamlit, which keeps the newest answer in sight
+    said = st.chat_input(TELL, key="bar_ask")
+else:                    # pinned by the page's own styles, because Streamlit's version scrolls every page to its end
+    with st.container(key="bar"):
+        said = st.chat_input(TELL, key="bar_any")
+if said:
+    tell(said)
+    st.rerun()
 {"Briefing": briefing, "Clean": clean_view, "Explore": explore_view, "Compare": compare_view, "Ask": ask_view, "Predict": predict_view, "Root cause": root_view, "Hand over": handover_view, "Under the hood": hood_view}[view]()
+
+ease_memory()
