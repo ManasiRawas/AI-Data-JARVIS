@@ -163,4 +163,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from ..llm import LLMUnavailable
+
+    try:
+        main()
+    except LLMUnavailable as e:  # the service being down says nothing about ADA: keep the last results and say so
+        print(f"::warning title=Evaluation skipped::{e} The results from the last full run are unchanged.")

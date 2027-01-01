@@ -140,6 +140,9 @@ class GeminiLLM(BaseLLM):
             if _code(last) == 429 and attempt < 2:   # every model rate-limited: wait as asked, then retry
                 time.sleep(_retry_after(last))
                 continue
+            if _code(last) in (500, 503, 504) and self.gen_limit.rpm and attempt < 2:   # a batch job can afford to wait out a busy service; the app cannot
+                time.sleep(MAX_WAIT_S)
+                continue
             break
         raise LLMUnavailable(f"The AI model is unavailable right now ({str(last)[:200]}).")
 
